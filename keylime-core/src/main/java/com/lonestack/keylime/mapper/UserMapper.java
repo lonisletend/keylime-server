@@ -12,5 +12,7 @@ public interface UserMapper {
 
     User selectByPrimaryKey(Long id);
 
+    User selectByUsername(String username);
+
     int updateByPrimaryKey(User record);
 }

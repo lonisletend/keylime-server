@@ -7,7 +7,7 @@
     <result column="password" jdbcType="VARCHAR" property="password" />
     <result column="email" jdbcType="VARCHAR" property="email" />
     <result column="about" jdbcType="VARCHAR" property="about" />
-    <result column="group" jdbcType="INTEGER" property="group" />
+    <result column="role" jdbcType="INTEGER" property="role" />
     <result column="last" jdbcType="BIGINT" property="last" />
     <result column="mark" jdbcType="VARCHAR" property="mark" />
     <result column="c_t" jdbcType="BIGINT" property="ct" />
@@ -15,29 +15,38 @@
     <result column="is_deleted" jdbcType="INTEGER" property="isDeleted" />
   </resultMap>
   <sql id="Base_Column_List">
-    id, username, `password`, email, about, `group`, `last`, mark, c_t, u_t, is_deleted
+    id, username, `password`, email, about, `role`, `last`, mark, c_t, u_t, is_deleted
   </sql>
   <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
-    select 
+    SELECT
     <include refid="Base_Column_List" />
-    from user
-    where id = #{id,jdbcType=BIGINT}
+    FROM user
+    WHERE id = #{id,jdbcType=BIGINT}
   </select>
 
+  <select id="selectByUsername" parameterType="java.lang.String" resultMap="BaseResultMap">
+    SELECT
+    <include refid="Base_Column_List" />
+    FROM user
+    WHERE username = #{username}
+    AND is_deleted = 0;
+  </select>
+
+
   <insert id="insert" parameterType="com.lonestack.keylime.model.User">
-    insert into user (username, `password`, email, about, `group`, `last`, mark, c_t, u_t, is_deleted)
+    insert into user (username, `password`, email, about, `role`, `last`, mark, c_t, u_t, is_deleted)
     values (#{username,jdbcType=VARCHAR}, #{password,jdbcType=VARCHAR},
-      #{email,jdbcType=VARCHAR}, #{about,jdbcType=VARCHAR}, #{group,jdbcType=INTEGER},
+      #{email,jdbcType=VARCHAR}, #{about,jdbcType=VARCHAR}, #{role,jdbcType=INTEGER},
       UNIX_TIMESTAMP(NOW(3)) * 1000, #{mark,jdbcType=VARCHAR}, UNIX_TIMESTAMP(NOW(3)) * 1000,
       UNIX_TIMESTAMP(NOW(3)) * 1000, 0);
   </insert>
 
   <insert id="batchInsert" parameterType="java.util.List">
-    insert into user (username, `password`, email, about, `group`, `last`, mark, c_t, u_t, is_deleted)
+    insert into user (username, `password`, email, about, `role`, `last`, mark, c_t, u_t, is_deleted)
     values
     <foreach collection="list" item="item" separator="," close=";">
       (#{item.username,jdbcType=VARCHAR}, #{item.password,jdbcType=VARCHAR},
-      #{item.email,jdbcType=VARCHAR}, #{item.about,jdbcType=VARCHAR}, #{item.group,jdbcType=INTEGER},
+      #{item.email,jdbcType=VARCHAR}, #{item.about,jdbcType=VARCHAR}, #{item.role,jdbcType=INTEGER},
       UNIX_TIMESTAMP(NOW(3)) * 1000, #{item.mark,jdbcType=VARCHAR}, UNIX_TIMESTAMP(NOW(3)) * 1000,
       UNIX_TIMESTAMP(NOW(3)) * 1000, 0)
     </foreach>
@@ -49,7 +58,7 @@
       `password` = #{password,jdbcType=VARCHAR},
       email = #{email,jdbcType=VARCHAR},
       about = #{about,jdbcType=VARCHAR},
-      `group` = #{group,jdbcType=INTEGER},
+      `role` = #{role,jdbcType=INTEGER},
       `last` = #{last,jdbcType=BIGINT},
       mark = #{mark,jdbcType=VARCHAR},
       c_t = UNIX_TIMESTAMP(NOW(3)) * 1000,
