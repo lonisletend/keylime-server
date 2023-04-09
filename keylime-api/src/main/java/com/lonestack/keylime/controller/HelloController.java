@@ -1,6 +1,6 @@
 package com.lonestack.keylime.controller;
 
-import com.lonestack.keylime.UserService;
+import com.lonestack.keylime.service.UserService;
 import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.model.User;
 import org.slf4j.Logger;

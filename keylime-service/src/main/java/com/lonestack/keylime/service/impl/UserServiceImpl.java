@@ -1,6 +1,6 @@
-package com.lonestack.keylime.impl;
+package com.lonestack.keylime.service.impl;
 
-import com.lonestack.keylime.UserService;
+import com.lonestack.keylime.service.UserService;
 import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.mapper.UserMapper;
 import com.lonestack.keylime.model.User;

@@ -1,6 +1,10 @@
-package com.lonestack.keylime.auth;
+package com.lonestack.keylime.controller;
 
 import com.lonestack.keylime.common.Result;
+import com.lonestack.keylime.dto.AuthenticationRequest;
+import com.lonestack.keylime.dto.AuthenticationResponse;
+import com.lonestack.keylime.dto.RegisterRequest;
+import com.lonestack.keylime.service.impl.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,13 +22,19 @@ public class AuthenticationController {
 
     @PostMapping("/register")
     public Result<AuthenticationResponse> register(@RequestBody RegisterRequest request) {
-        return new Result<>(authenticationService.register(request));
+        try {
+            return new Result<>(authenticationService.register(request));
+        } catch (Exception e) {
+            return new Result<>(-1, e.getMessage());
+        }
     }
 
     @PostMapping("/authenticate")
     public Result<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest request) {
-        return new Result<>(authenticationService.authenticate(request));
+        try {
+            return new Result<>(authenticationService.authenticate(request));
+        } catch (Exception e) {
+            return new Result<>(-1, e.getMessage());
+        }
     }
-
-
 }

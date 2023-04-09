@@ -1,4 +1,4 @@
-package com.lonestack.keylime.config;
+package com.lonestack.keylime.service.impl;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

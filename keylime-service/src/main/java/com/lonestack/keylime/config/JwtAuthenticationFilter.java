@@ -1,5 +1,6 @@
 package com.lonestack.keylime.config;
 
+import com.lonestack.keylime.service.impl.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,4 +1,4 @@
-package com.lonestack.keylime.auth;
+package com.lonestack.keylime.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

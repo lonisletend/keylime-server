@@ -1,15 +1,22 @@
-package com.lonestack.keylime.auth;
+package com.lonestack.keylime.service.impl;
 
-import com.lonestack.keylime.config.JwtService;
+import com.lonestack.keylime.dto.AuthenticationRequest;
+import com.lonestack.keylime.dto.AuthenticationResponse;
+import com.lonestack.keylime.dto.RegisterRequest;
 import com.lonestack.keylime.enums.UserEnum;
 import com.lonestack.keylime.mapper.UserMapper;
 import com.lonestack.keylime.model.User;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
@@ -23,7 +30,8 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
 
     public AuthenticationResponse register(RegisterRequest request) {
-
+        User existUser = userMapper.selectByUsername(request.getUsername());
+        Assert.isNull(existUser, "用户名已被占用, 请更换!");
         User user = User.builder()
                 .username(request.getUsername())
                 .password(passwordEncoder.encode(request.getPassword()))
@@ -41,9 +49,12 @@ public class AuthenticationService {
     }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
-        );
+        try {
+            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
+        } catch (AuthenticationException e) {
+            log.error("用户验证失败!", e);
+            throw new RuntimeException("用户名或密码错误!");
+        }
         User user = userMapper.selectByUsername(request.getUsername());
         if (user == null) {
             throw new RuntimeException("用户不存在!");
