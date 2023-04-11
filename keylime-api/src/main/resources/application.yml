@@ -29,6 +29,18 @@ spring:
     pool-name: DateSourceHikariCP                      # ?????
     max-lifetime: 1800000                              # ???????(??),????????????(retired),??:30??
     connection-test-query: SELECT 1
+  data:
+    redis:
+      database: 0
+      host: localhost
+      port: 6379
+      password: Yxj123456
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1
+          max-idle: 8
+          min-idle: 0
 
 ############################################################
 #
