@@ -1,20 +1,16 @@
 package com.lonestack.keylime.service.impl;
 
-import com.alibaba.fastjson.JSON;
 import com.lonestack.keylime.dto.AuthenticationRequest;
 import com.lonestack.keylime.dto.AuthenticationResponse;
 import com.lonestack.keylime.dto.RegisterRequest;
 import com.lonestack.keylime.enums.UserEnum;
 import com.lonestack.keylime.mapper.UserMapper;
 import com.lonestack.keylime.model.User;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;

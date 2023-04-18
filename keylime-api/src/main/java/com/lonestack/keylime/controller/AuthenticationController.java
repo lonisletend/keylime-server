@@ -4,12 +4,15 @@ import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.dto.AuthenticationRequest;
 import com.lonestack.keylime.dto.AuthenticationResponse;
 import com.lonestack.keylime.dto.RegisterRequest;
+import com.lonestack.keylime.model.User;
 import com.lonestack.keylime.service.impl.AuthenticationService;
 import com.lonestack.keylime.service.impl.JwtService;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -24,6 +27,21 @@ public class AuthenticationController {
     @GetMapping("/test")
     public Result<String> test() {
         return new Result<>("TEST SUCCESS!");
+    }
+
+    @GetMapping("/init")
+    public Result<User> init() {
+        try {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication instanceof AnonymousAuthenticationToken) {
+                return new Result<>(1104, "Init auth failed!");
+            }
+            User user = (User) authentication.getPrincipal();
+            user.setPassword(null);
+            return new Result<>(user);
+        } catch (Exception e) {
+            return new Result<>(-1, e.getMessage());
+        }
     }
 
     @PostMapping("/register")
