@@ -1,0 +1,57 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lonestack.keylime.mapper.CategoryMapper">
+
+    <resultMap id="BaseResultMap" type="com.lonestack.keylime.model.Category">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="user_id" property="userId" />
+        <result column="c_t" property="ct" />
+        <result column="u_t" property="ut" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, name, user_id, c_t, u_t, is_deleted
+    </sql>
+
+    <insert id="insert" parameterType="com.lonestack.keylime.model.Category">
+        INSERT INTO category
+            (id, name, user_id, c_t, u_t, is_deleted)
+        VALUES
+            (#{id}, #{name}, #{userId}, #{ct}, #{ut}, #{isDeleted})
+    </insert>
+
+    <select id="getById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM category
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.lonestack.keylime.model.Category">
+        UPDATE category
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="ct != null">
+                c_t = #{ct},
+            </if>
+            <if test="ut != null">
+                u_t = #{ut},
+            </if>
+            <if test="isDeleted != null">
+                is_deleted = #{isDeleted},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM category WHERE id = #{id}
+    </delete>
+
+</mapper>

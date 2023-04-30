@@ -1,0 +1,71 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lonestack.keylime.mapper.TaskMapper">
+
+    <resultMap id="BaseResultMap" type="com.lonestack.keylime.model.Task">
+        <id column="id" property="id" />
+        <result column="plan_id" property="planId" />
+        <result column="title" property="title" />
+        <result column="content" property="content" />
+        <result column="user_id" property="userId" />
+        <result column="status" property="status" />
+        <result column="compl_time" property="complTime" />
+        <result column="c_t" property="ct" />
+        <result column="u_t" property="ut" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, plan_id, title, content, user_id, status, compl_time, c_t, u_t, is_deleted
+    </sql>
+
+    <insert id="insert" parameterType="com.lonestack.keylime.model.Task" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO task (<include refid="Base_Column_List" />)
+        VALUES (#{id}, #{planId}, #{title}, #{content}, #{userId}, #{status}, #{complTime}, #{ct}, #{ut}, #{isDeleted})
+    </insert>
+
+    <select id="getById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" /> FROM task
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateById" parameterType="com.lonestack.keylime.model.Task">
+        UPDATE task
+        <set>
+            <if test="planId != null">
+                plan_id = #{planId},
+            </if>
+            <if test="title != null and title != ''">
+                title = #{title},
+            </if>
+            <if test="content != null and content != ''">
+                content = #{content},
+            </if>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="complTime != null">
+                compl_time = #{complTime},
+            </if>
+            <if test="cT != null">
+                c_t = #{ct},
+            </if>
+            <if test="uT != null">
+                u_t = #{ut},
+            </if>
+            <if test="isDeleted != null">
+                is_deleted = #{isDeleted},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM task
+        WHERE id = #{id}
+    </delete>
+
+</mapper>
