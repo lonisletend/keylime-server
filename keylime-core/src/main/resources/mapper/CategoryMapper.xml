@@ -28,7 +28,14 @@
         WHERE id = #{id}
     </select>
 
-    <update id="updateById" parameterType="com.lonestack.keylime.model.Category">
+    <select id="getListByUserId" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM category
+        WHERE user_id = #{userId}
+        AND is_deleted = 0
+    </select>
+
+    <update id="updateByIdAndUserId" parameterType="com.lonestack.keylime.model.Category">
         UPDATE category
         <set>
             <if test="name != null and name != ''">
@@ -48,10 +55,14 @@
             </if>
         </set>
         WHERE id = #{id}
+        AND user_id = #{userId}
     </update>
 
-    <delete id="deleteById" parameterType="java.lang.Long">
-        DELETE FROM category WHERE id = #{id}
+    <delete id="deleteByIdAndUserId" parameterType="java.lang.Long">
+        UPDATE category
+        SET is_delete = 1
+        WHERE id = #{id}
+        AND user_id = #{userId}
     </delete>
 
 </mapper>

@@ -18,10 +18,11 @@
   </properties>
 
   <dependencies>
-  <dependency>
-    <groupId>com.lonestack.keylime</groupId>
-    <artifactId>keylime-core</artifactId>
-    <version>${project.version}</version>
-  </dependency>
+    <dependency>
+      <groupId>com.lonestack.keylime</groupId>
+      <artifactId>keylime-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
   </dependencies>
 </project>
