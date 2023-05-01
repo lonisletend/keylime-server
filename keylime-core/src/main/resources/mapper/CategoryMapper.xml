@@ -17,9 +17,9 @@
 
     <insert id="insert" parameterType="com.lonestack.keylime.model.Category">
         INSERT INTO category
-            (id, name, user_id, c_t, u_t, is_deleted)
+            (name, user_id, c_t, u_t, is_deleted)
         VALUES
-            (#{id}, #{name}, #{userId}, #{ct}, #{ut}, #{isDeleted})
+            (#{name}, #{userId}, UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0)
     </insert>
 
     <select id="getById" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -33,6 +33,7 @@
         FROM category
         WHERE user_id = #{userId}
         AND is_deleted = 0
+        ORDER BY c_t
     </select>
 
     <update id="updateByIdAndUserId" parameterType="com.lonestack.keylime.model.Category">
@@ -41,26 +42,14 @@
             <if test="name != null and name != ''">
                 name = #{name},
             </if>
-            <if test="userId != null">
-                user_id = #{userId},
-            </if>
-            <if test="ct != null">
-                c_t = #{ct},
-            </if>
-            <if test="ut != null">
-                u_t = #{ut},
-            </if>
-            <if test="isDeleted != null">
-                is_deleted = #{isDeleted},
-            </if>
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
         </set>
         WHERE id = #{id}
         AND user_id = #{userId}
     </update>
 
     <delete id="deleteByIdAndUserId" parameterType="java.lang.Long">
-        UPDATE category
-        SET is_delete = 1
+        DELETE FROM category
         WHERE id = #{id}
         AND user_id = #{userId}
     </delete>

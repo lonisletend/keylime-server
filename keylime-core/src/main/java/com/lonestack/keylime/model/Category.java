@@ -3,11 +3,11 @@ package com.lonestack.keylime.model;
 import com.lonestack.keylime.common.groups.Delete;
 import com.lonestack.keylime.common.groups.Insert;
 import com.lonestack.keylime.common.groups.Update;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Data;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 
 @Data
 @Builder

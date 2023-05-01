@@ -1,14 +1,14 @@
 package com.lonestack.keylime.tools;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Path;
-import javax.validation.Validation;
-import javax.validation.Validator;
+import jakarta.validation.*;
+
 import java.util.Set;
 
 public class ValidateUtils {
 
-    private static Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+    private final static ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+    private final static Validator validator = factory.getValidator();
+
 
     public static <T> void validate(final T object, final Class<?>... groups) throws IllegalArgumentException {
         final Set<ConstraintViolation<T>> errors = validator.validate(object, groups);

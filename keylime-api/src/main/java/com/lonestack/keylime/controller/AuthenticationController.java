@@ -5,16 +5,19 @@ import com.lonestack.keylime.dto.AuthenticationRequest;
 import com.lonestack.keylime.dto.AuthenticationResponse;
 import com.lonestack.keylime.dto.RegisterRequest;
 import com.lonestack.keylime.model.User;
-import com.lonestack.keylime.service.impl.AuthenticationService;
-import com.lonestack.keylime.service.impl.JwtService;
+import com.lonestack.keylime.auth.AuthenticationService;
+import com.lonestack.keylime.auth.JwtService;
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
@@ -75,6 +78,9 @@ public class AuthenticationController {
             String username = jwtService.extractUsername(jwt);
             authenticationService.logout(username, jwt);
             return new Result<>(true);
+        } catch (ExpiredJwtException e) {
+            log.info("Token expired logout!");
+            return new Result<>(false);
         } catch (Exception e) {
             return new Result<>(-1, e.getMessage());
         }

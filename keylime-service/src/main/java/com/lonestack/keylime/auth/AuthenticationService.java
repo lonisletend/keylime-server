@@ -1,5 +1,6 @@
-package com.lonestack.keylime.service.impl;
+package com.lonestack.keylime.auth;
 
+import com.alibaba.fastjson.JSON;
 import com.lonestack.keylime.dto.AuthenticationRequest;
 import com.lonestack.keylime.dto.AuthenticationResponse;
 import com.lonestack.keylime.dto.RegisterRequest;
@@ -53,20 +54,17 @@ public class AuthenticationService {
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         try {
-            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
+            Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
+            User user = (User) authentication.getPrincipal();
+            String jwtToken = jwtService.generateToken(user);
+            jwtService.cacheUserToken(user.getUsername(), jwtToken);
+            return AuthenticationResponse.builder()
+                    .token(jwtToken)
+                    .build();
         } catch (AuthenticationException e) {
             log.error("用户验证失败!", e);
             throw new RuntimeException("用户名或密码错误!");
         }
-        User user = userMapper.selectByUsername(request.getUsername());
-        if (user == null) {
-            throw new RuntimeException("用户不存在!");
-        }
-        String jwtToken = jwtService.generateToken(user);
-        jwtService.cacheUserToken(user.getUsername(), jwtToken);
-        return AuthenticationResponse.builder()
-                .token(jwtToken)
-                .build();
     }
 
     public void logout(String username, String token) {

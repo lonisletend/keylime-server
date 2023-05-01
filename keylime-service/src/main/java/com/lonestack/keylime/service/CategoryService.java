@@ -13,6 +13,6 @@ public interface CategoryService {
 
     public Result<Void> updateCategory(Category category);
 
-    public Result<Void> deleteCategoryById(Category category);
+    public Result<Void> deleteCategory(Category category);
 
 }

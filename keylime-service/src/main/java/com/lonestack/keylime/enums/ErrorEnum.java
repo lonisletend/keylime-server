@@ -8,8 +8,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum ErrorEnum {
 
-    // Common
-    UNKNOWN_EXCEPTION(1101, "未知异常"),
+    // Common 1---
+    AUTH_TOKEN_EXPIRED(1001, "登录已过期!"),
+    UNKNOWN_EXCEPTION(1101, "未知异常!"),
+    ILLEGAL_ARGUMENT(1102, "参数错误!"),
 
     // User 2---
 

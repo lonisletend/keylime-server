@@ -58,4 +58,11 @@ public class Result<T> implements Serializable {
     public void setData(T data) {
         this.data = data;
     }
+
+    public static Result<Void> voidTrue() {
+        Result<Void> result = new Result<>();
+        result.setStatus(true);
+        result.setCode(0);
+        return result;
+    }
 }

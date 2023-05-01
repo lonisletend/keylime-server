@@ -37,23 +37,27 @@ public class CategoryServiceImpl implements CategoryService {
         } catch (DuplicateKeyException e) {
             throw ErrorEnum.CATEGORY_NAME_EXIST.bizException();
         }
-        return new Result<>();
+        return Result.voidTrue();
     }
 
     @Override
     @Transactional
     public Result<Void> updateCategory(Category category) {
         ValidateUtils.validate(category, Update.class);
-        int row = categoryMapper.updateByIdAndUserId(category);
-        BizAssert.satisfy(row == 1, ErrorEnum.CATEGORY_UPDATE_FAILED);
-        return new Result<>();
+        try {
+            int row = categoryMapper.updateByIdAndUserId(category);
+            BizAssert.satisfy(row == 1, ErrorEnum.CATEGORY_UPDATE_FAILED);
+        } catch (DuplicateKeyException e) {
+            throw ErrorEnum.CATEGORY_NAME_EXIST.bizException();
+        }
+        return Result.voidTrue();
     }
 
     @Override
-    public Result<Void> deleteCategoryById(Category category) {
+    public Result<Void> deleteCategory(Category category) {
         ValidateUtils.validate(category, Delete.class);
-        int row = categoryMapper.updateByIdAndUserId(category);
-        BizAssert.satisfy(row == 1, ErrorEnum.CATEGORY_UPDATE_FAILED);
-        return new Result<>();
+        int row = categoryMapper.deleteByIdAndUserId(category);
+        BizAssert.satisfy(row == 1, ErrorEnum.CATEGORY_DELETE_FAILED);
+        return Result.voidTrue();
     }
 }
