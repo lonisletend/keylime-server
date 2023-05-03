@@ -1,18 +1,18 @@
 package com.lonestack.keylime.service;
 
 import com.lonestack.keylime.common.Result;
-import com.lonestack.keylime.model.Category;
+import com.lonestack.keylime.dto.CategoryDto;
 
 import java.util.List;
 
 public interface CategoryService {
 
-    public Result<List<Category>> getUserCategoryList(Long userId);
+    Result<List<CategoryDto>> getUserCategoryList(Long userId);
 
-    public Result<Void> addCategory(Category category);
+    Result<Void> addCategory(CategoryDto categoryDto);
 
-    public Result<Void> updateCategory(Category category);
+    Result<Void> updateCategory(CategoryDto categoryDto);
 
-    public Result<Void> deleteCategory(Category category);
+    Result<Void> deleteCategory(CategoryDto categoryDto);
 
 }

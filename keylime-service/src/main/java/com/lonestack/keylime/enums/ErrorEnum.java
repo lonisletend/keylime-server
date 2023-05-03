@@ -18,12 +18,18 @@ public enum ErrorEnum {
 
     // Category 3---
     CATEGORY_NAME_EXIST(3001, "分类已存在!"),
-    CATEGORY_UPDATE_FAILED(3002, "分类更新失败!"),
-    CATEGORY_DELETE_FAILED(3003, "分类删除失败!"),
+    CATEGORY_UPDATE_FAILED(3002, "分类不存在, 更新失败!"),
+    CATEGORY_DELETE_FAILED(3003, "分类不存在, 分类删除失败!"),
+
+
+    // Plan 4---
+    PLAN_TITLE_EXIST(4001, "当前计划标题已存在!"),
+    PLAN_UPDATE_FAILED(4002, "计划不存在, 更新失败!"),
+    PLAN_DELETE_FAILED(4003, "计划不存在, 分类删除失败!"),
+
+
 
     ;
-
-
     private final int code;
     private final String message;
 

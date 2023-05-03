@@ -1,10 +1,10 @@
 package com.lonestack.keylime.controller;
 
+import com.lonestack.keylime.auth.AuthenticationService;
 import com.lonestack.keylime.common.Result;
-import com.lonestack.keylime.model.Category;
+import com.lonestack.keylime.dto.CategoryDto;
 import com.lonestack.keylime.model.User;
 import com.lonestack.keylime.service.CategoryService;
-import com.lonestack.keylime.auth.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -22,30 +22,30 @@ public class CategoryController {
     private final AuthenticationService authenticationService;
 
     @GetMapping("/listAll")
-    public Result<List<Category>> listAll() {
+    public Result<List<CategoryDto>> listAll() {
         User user = authenticationService.getAuthedUserInfo();
         return categoryService.getUserCategoryList(user.getId());
     }
 
     @PostMapping("/add")
-    public Result<Void> add(@RequestBody Category category) {
+    public Result<Void> add(@RequestBody CategoryDto categoryDto) {
         User user = authenticationService.getAuthedUserInfo();
-        category.setUserId(user.getId());
-        return categoryService.addCategory(category);
+        categoryDto.setUserId(user.getId());
+        return categoryService.addCategory(categoryDto);
     }
 
     @PostMapping("/update")
-    public Result<Void> update(@RequestBody Category category) {
+    public Result<Void> update(@RequestBody CategoryDto categoryDto) {
         User user = authenticationService.getAuthedUserInfo();
-        category.setUserId(user.getId());
-        return categoryService.updateCategory(category);
+        categoryDto.setUserId(user.getId());
+        return categoryService.updateCategory(categoryDto);
     }
 
     @PostMapping("/delete")
-    public Result<Void> delete(@RequestBody Category category) {
+    public Result<Void> delete(@RequestBody CategoryDto categoryDto) {
         User user = authenticationService.getAuthedUserInfo();
-        category.setUserId(user.getId());
-        return categoryService.deleteCategory(category);
+        categoryDto.setUserId(user.getId());
+        return categoryService.deleteCategory(categoryDto);
     }
 
 }

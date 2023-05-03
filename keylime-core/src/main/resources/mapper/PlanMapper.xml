@@ -18,27 +18,42 @@
         <result column="user_id" property="userId" />
         <result column="c_t" property="ct" />
         <result column="u_t" property="ut" />
+        <result column="d_t" property="dt" />
         <result column="is_deleted" property="isDeleted" />
     </resultMap>
 
     <sql id="Base_Column_List">
         id, title, description, type, cat_id, priority, exp_num, exp_day,
-        start_time, end_time, compl_num, status, user_id, c_t, u_t, is_deleted
+        start_time, end_time, compl_num, status, user_id, c_t, u_t, d_t, is_deleted
     </sql>
 
     <insert id="insert" parameterType="com.lonestack.keylime.model.Plan">
         INSERT INTO plan (id, title, description, type, cat_id, priority,
                           exp_num, exp_day, start_time, end_time, compl_num, status, user_id,
-                          c_t, u_t, is_deleted)
+                          c_t, u_t, d_t, is_deleted)
         VALUES (#{id}, #{title}, #{description}, #{type}, #{catId}, #{priority},
                 #{expNum}, #{expDay}, #{startTime}, #{endTime}, #{complNum}, #{status},
-                #{userId}, #{ct}, #{ut}, #{isDeleted})
+                #{userId}, UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000,
+                UNIX_TIMESTAMP(NOW(3)) * 1000, 0)
     </insert>
 
     <select id="getById" parameterType="long" resultMap="BaseResultMap">
         SELECT <include refid="Base_Column_List" />
         FROM plan
         WHERE id = #{id}
+    </select>
+
+    <select id="getList" parameterType="com.lonestack.keylime.query.PlanQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM plan
+        WHERE is_deleted = 0
+            AND user_id = #{userId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="catId != null">
+            AND cat_id = #{catId}
+        </if>
     </select>
 
     <update id="updateById" parameterType="com.lonestack.keylime.model.Plan">
@@ -57,7 +72,7 @@
             <if test="status != null">status = #{status},</if>
             <if test="userId != null">user_id = #{userId},</if>
             <if test="name != null and name != ''">name = #{name},</if>
-            u_t = #{ut}
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
         </set>
         WHERE id = #{id}
     </update>

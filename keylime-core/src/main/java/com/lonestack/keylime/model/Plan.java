@@ -1,10 +1,14 @@
 package com.lonestack.keylime.model;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Plan {
     private Long id;
     private String title;
@@ -21,5 +25,6 @@ public class Plan {
     private Long userId;
     private Long ct;
     private Long ut;
+    private Long dt;
     private Integer isDeleted;
 }

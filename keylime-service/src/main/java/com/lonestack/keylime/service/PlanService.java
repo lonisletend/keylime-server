@@ -1,0 +1,15 @@
+package com.lonestack.keylime.service;
+
+import com.lonestack.keylime.common.Result;
+import com.lonestack.keylime.dto.PlanDto;
+
+import java.util.List;
+
+public interface PlanService {
+
+    Result<List<PlanDto>> getUserPlanList(PlanDto planDto);
+
+    Result<Void> addPlan(PlanDto planDto);
+
+    Result<Void> updatePlan(PlanDto planDto);
+}
