@@ -23,9 +23,11 @@ public enum ErrorEnum {
 
 
     // Plan 4---
-    PLAN_TITLE_EXIST(4001, "当前计划标题已存在!"),
+    PLAN_TITLE_EXIST(4001, "当前计划名称已存在!"),
     PLAN_UPDATE_FAILED(4002, "计划不存在, 更新失败!"),
     PLAN_DELETE_FAILED(4003, "计划不存在, 分类删除失败!"),
+    PLAN_START_END_TIME_NOT_VALID(4004, "计划开始结束时间错误!"),
+    PLAN_CATEGORY_NOT_EXIST(4005, "计划指定的分类不存在!"),
 
 
 

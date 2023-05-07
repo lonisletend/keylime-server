@@ -12,4 +12,6 @@ public interface PlanService {
     Result<Void> addPlan(PlanDto planDto);
 
     Result<Void> updatePlan(PlanDto planDto);
+
+    Result<Void> deletePlan(PlanDto planDto);
 }

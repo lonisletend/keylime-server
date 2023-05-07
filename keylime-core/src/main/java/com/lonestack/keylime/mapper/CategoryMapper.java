@@ -10,6 +10,8 @@ public interface CategoryMapper {
 
     Category getById(@Param("id") Long id);
 
+    Category getByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
+
     List<Category> getListByUserId(@Param("userId") Long userId);
 
     int updateByIdAndUserId(Category record);

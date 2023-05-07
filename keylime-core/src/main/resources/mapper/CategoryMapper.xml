@@ -28,6 +28,13 @@
         WHERE id = #{id}
     </select>
 
+    <select id="getByIdAndUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM category
+        WHERE id = #{id}
+        AND user_id = #{userId}
+    </select>
+
     <select id="getListByUserId" parameterType="java.lang.Long" resultMap="BaseResultMap">
         SELECT <include refid="Base_Column_List" />
         FROM category

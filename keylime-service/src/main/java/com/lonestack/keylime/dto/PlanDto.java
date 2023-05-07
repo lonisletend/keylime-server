@@ -1,5 +1,6 @@
 package com.lonestack.keylime.dto;
 
+import com.lonestack.keylime.common.groups.Delete;
 import com.lonestack.keylime.common.groups.Insert;
 import com.lonestack.keylime.common.groups.Query;
 import com.lonestack.keylime.common.groups.Update;
@@ -18,10 +19,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PlanDto {
 
-    @NotNull(groups = {Update.class}, message = "计划Id不能为空!")
+    @NotNull(groups = {Update.class, Delete.class}, message = "计划Id不能为空!")
     private Long id;
 
-    @NotBlank(groups = {Insert.class}, message = "计划标题不能为空!")
+    @NotBlank(groups = {Insert.class}, message = "计划名称不能为空!")
     private String title;
 
     @NotNull(groups = {Insert.class}, message = "计划描述不能为空!")
@@ -53,10 +54,10 @@ public class PlanDto {
 
     private Integer complNum;
 
-    @NotNull(groups = {Insert.class}, message = "任务状态不能为空!")
+//    @NotNull(groups = {Insert.class}, message = "任务状态不能为空!")
     private Integer status;
 
-    @NotNull(groups = {Query.class, Insert.class, Update.class}, message = "用户Id不能为空!")
+    @NotNull(groups = {Query.class, Insert.class, Update.class, Delete.class}, message = "用户Id不能为空!")
     private Long userId;
 
     private Long ct;

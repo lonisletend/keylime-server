@@ -33,8 +33,7 @@
                           c_t, u_t, d_t, is_deleted)
         VALUES (#{id}, #{title}, #{description}, #{type}, #{catId}, #{priority},
                 #{expNum}, #{expDay}, #{startTime}, #{endTime}, #{complNum}, #{status},
-                #{userId}, UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000,
-                UNIX_TIMESTAMP(NOW(3)) * 1000, 0)
+                #{userId}, UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0, 0)
     </insert>
 
     <select id="getById" parameterType="long" resultMap="BaseResultMap">
@@ -54,6 +53,7 @@
         <if test="catId != null">
             AND cat_id = #{catId}
         </if>
+        ORDER BY priority, id
     </select>
 
     <update id="updateById" parameterType="com.lonestack.keylime.model.Plan">
@@ -70,15 +70,17 @@
             <if test="endTime != null">end_time = #{endTime},</if>
             <if test="complNum != null">compl_num = #{complNum},</if>
             <if test="status != null">status = #{status},</if>
-            <if test="userId != null">user_id = #{userId},</if>
-            <if test="name != null and name != ''">name = #{name},</if>
             u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
         </set>
         WHERE id = #{id}
+        AND user_id = #{userId}
     </update>
 
     <delete id="deleteById" parameterType="java.lang.Long">
-        DELETE FROM plan
+        UPDATE plan
+        SET d_t = UNIX_TIMESTAMP(NOW(3)) * 1000,
+            is_deleted = 1
         WHERE id = #{id}
+        AND user_id = #{userId}
     </delete>
 </mapper>

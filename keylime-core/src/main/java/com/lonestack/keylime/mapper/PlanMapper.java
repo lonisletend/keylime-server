@@ -15,5 +15,5 @@ public interface PlanMapper {
 
     int updateById(Plan plan);
 
-    int deleteById(@Param("id") Long id);
+    int deleteById(PlanQuery query);
 }
