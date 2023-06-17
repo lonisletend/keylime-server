@@ -19,16 +19,23 @@ public enum ErrorEnum {
     // Category 3---
     CATEGORY_NAME_EXIST(3001, "分类已存在!"),
     CATEGORY_UPDATE_FAILED(3002, "分类不存在, 更新失败!"),
-    CATEGORY_DELETE_FAILED(3003, "分类不存在, 分类删除失败!"),
+    CATEGORY_DELETE_FAILED(3003, "分类不存在, 删除失败!"),
 
 
     // Plan 4---
     PLAN_TITLE_EXIST(4001, "当前计划名称已存在!"),
     PLAN_UPDATE_FAILED(4002, "计划不存在, 更新失败!"),
-    PLAN_DELETE_FAILED(4003, "计划不存在, 分类删除失败!"),
+    PLAN_DELETE_FAILED(4003, "计划不存在, 删除失败!"),
     PLAN_START_END_TIME_NOT_VALID(4004, "计划开始结束时间错误!"),
     PLAN_CATEGORY_NOT_EXIST(4005, "计划指定的分类不存在!"),
+    PLAN_NOT_EXIST(4006, "计划不存在!"),
 
+    // Task 5---
+    TASK_PLAN_NOT_EXIST(5001, "任务所属计划不存在!"),
+    TASK_NOT_EXIST(5002, "任务不存在!"),
+    TASK_TITLE_EXIST(5003, "任务所属计划不存在!"),
+    TASK_UPDATE_FAILED(5004, "任务不存在, 更新失败!"),
+    TASK_DELETE_FAILED(5005, "任务不存在, 删除失败!"),
 
 
     ;

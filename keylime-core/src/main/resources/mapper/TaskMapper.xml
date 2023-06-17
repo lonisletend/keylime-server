@@ -11,16 +11,18 @@
         <result column="compl_time" property="complTime" />
         <result column="c_t" property="ct" />
         <result column="u_t" property="ut" />
+        <result column="d_t" property="dt" />
         <result column="is_deleted" property="isDeleted" />
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, plan_id, title, content, user_id, status, compl_time, c_t, u_t, is_deleted
+        id, plan_id, title, content, user_id, status, compl_time, c_t, u_t, d_t, is_deleted
     </sql>
 
     <insert id="insert" parameterType="com.lonestack.keylime.model.Task" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO task (<include refid="Base_Column_List" />)
-        VALUES (#{id}, #{planId}, #{title}, #{content}, #{userId}, #{status}, #{complTime}, #{ct}, #{ut}, #{isDeleted})
+        VALUES (#{id}, #{planId}, #{title}, #{content}, #{userId}, #{status}, #{complTime},
+        UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0)
     </insert>
 
     <select id="getById" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -31,9 +33,6 @@
     <update id="updateById" parameterType="com.lonestack.keylime.model.Task">
         UPDATE task
         <set>
-            <if test="planId != null">
-                plan_id = #{planId},
-            </if>
             <if test="title != null and title != ''">
                 title = #{title},
             </if>
@@ -49,15 +48,10 @@
             <if test="complTime != null">
                 compl_time = #{complTime},
             </if>
-            <if test="cT != null">
-                c_t = #{ct},
-            </if>
-            <if test="uT != null">
-                u_t = #{ut},
-            </if>
             <if test="isDeleted != null">
                 is_deleted = #{isDeleted},
             </if>
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
         </set>
         WHERE id = #{id}
     </update>

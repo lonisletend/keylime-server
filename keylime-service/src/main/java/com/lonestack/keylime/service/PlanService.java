@@ -7,6 +7,8 @@ import java.util.List;
 
 public interface PlanService {
 
+    Result<PlanDto> getUserPlanById(Long id, Long userId);
+
     Result<List<PlanDto>> getUserPlanList(PlanDto planDto);
 
     Result<Void> addPlan(PlanDto planDto);

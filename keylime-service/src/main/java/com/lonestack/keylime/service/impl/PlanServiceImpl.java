@@ -1,6 +1,7 @@
 package com.lonestack.keylime.service.impl;
 
 import cn.hutool.core.date.DateUtil;
+import com.lonestack.keylime.builder.PlanBuilder;
 import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.common.groups.Delete;
 import com.lonestack.keylime.common.groups.Insert;
@@ -36,6 +37,17 @@ public class PlanServiceImpl implements PlanService {
     private final CategoryMapper categoryMapper;
 
     @Override
+    public Result<PlanDto> getUserPlanById(Long id, Long userId) {
+        BizAssert.satisfy(id != null, ErrorEnum.ILLEGAL_ARGUMENT, "计划Id不能为空!");
+        BizAssert.satisfy(userId != null, ErrorEnum.ILLEGAL_ARGUMENT, "用户Id不能为空!");
+
+        Plan plan = planMapper.getById(id);
+        BizAssert.satisfy(plan != null && plan.getUserId().equals(userId), ErrorEnum.PLAN_NOT_EXIST);
+        Category category = categoryMapper.getById(plan.getCatId());
+        return new Result<>(new PlanBuilder(plan, category).buildPlanInfo());
+    }
+
+    @Override
     public Result<List<PlanDto>> getUserPlanList(PlanDto planDto) {
         ValidateUtils.validate(planDto, Query.class);
 
@@ -43,7 +55,8 @@ public class PlanServiceImpl implements PlanService {
 
         PlanQuery query = BeanUtil.copy(planDto, PlanQuery::new);
         List<Plan> planList = planMapper.getList(query);
-        return new Result<>(BeanUtil.copyList(planList, PlanDto::new));
+        List<Category> categoryList = categoryMapper.getListByUserId(planDto.getUserId());
+        return new Result<>(new PlanBuilder(planList, categoryList).buildPlanItemList());
     }
 
     @Override

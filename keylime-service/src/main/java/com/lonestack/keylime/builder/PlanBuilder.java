@@ -1,0 +1,70 @@
+package com.lonestack.keylime.builder;
+
+import com.lonestack.keylime.dto.PlanDto;
+import com.lonestack.keylime.enums.PlanEnum;
+import com.lonestack.keylime.model.Category;
+import com.lonestack.keylime.model.Plan;
+import com.lonestack.keylime.tools.BeanUtil;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+public class PlanBuilder {
+
+    private Plan plan;
+
+    private Category category;
+
+    private List<Plan> planList;
+
+    private List<Category> categoryList;
+
+    public PlanBuilder(Plan plan, Category category) {
+        this.plan = plan;
+        this.category = category;
+    }
+
+    public PlanBuilder(List<Plan> planList, List<Category> categoryList) {
+        this.planList = planList;
+        this.categoryList = categoryList;
+    }
+
+    public List<PlanDto> buildPlanItemList() {
+        Map<Long, Category> categoryMap = categoryList.stream().collect(Collectors.toMap(Category::getId, Function.identity(), (a, b) -> b));
+        Map<Integer, String> statusMap = PlanEnum.Status.toMap();
+        List<PlanDto> planDtoList = new ArrayList<>(planList.size());
+        planList.forEach(plan -> {
+            PlanDto planDto = BeanUtil.copy(plan, PlanDto::new);
+            planDto.setCategoryName(categoryMap.get(plan.getCatId()).getName());
+
+            planDto.setCurrDay((int) ((System.currentTimeMillis()/1000 - plan.getStartTime())/86400 + 1));
+            planDto.setCurrDayRatio(BigDecimal.valueOf(planDto.getCurrDay()).divide(BigDecimal.valueOf(planDto.getExpDay()), RoundingMode.HALF_UP));
+            planDto.setComplNumRatio(BigDecimal.valueOf(planDto.getComplNum()).divide(BigDecimal.valueOf(planDto.getExpNum()), RoundingMode.HALF_UP));
+            planDto.setCountDownDay(planDto.getExpDay() - planDto.getCurrDay() + 1);
+
+            planDto.setStatusName(statusMap.get(planDto.getStatus()));
+
+            planDtoList.add(planDto);
+
+        });
+        return planDtoList;
+    }
+
+    public PlanDto buildPlanInfo() {
+        PlanDto planDto = BeanUtil.copy(plan, PlanDto::new);
+        planDto.setCategoryName(category.getName());
+
+        planDto.setCurrDay((int) ((System.currentTimeMillis()/1000 - plan.getStartTime())/86400 + 1));
+        planDto.setCurrDayRatio(BigDecimal.valueOf(planDto.getCurrDay()).divide(BigDecimal.valueOf(planDto.getExpDay()), RoundingMode.HALF_UP));
+        planDto.setComplNumRatio(BigDecimal.valueOf(planDto.getComplNum()).divide(BigDecimal.valueOf(planDto.getExpNum()), RoundingMode.HALF_UP));
+
+        return planDto;
+    }
+
+
+}
