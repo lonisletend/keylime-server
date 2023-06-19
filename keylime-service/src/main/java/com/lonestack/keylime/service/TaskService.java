@@ -2,7 +2,8 @@ package com.lonestack.keylime.service;
 
 import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.dto.TaskDto;
-import com.lonestack.keylime.dto.TaskGroupDto;
+
+import java.util.List;
 
 public interface TaskService {
 
@@ -12,7 +13,8 @@ public interface TaskService {
 
     Result<Void> deleteTask(TaskDto taskDto);
 
-    Result<TaskGroupDto> getGroupTaskInfo(TaskDto taskDto);
+    Result<List<TaskDto>> getPlanTaskList(TaskDto taskDto);
 
+    Result<TaskDto> getById(TaskDto taskDto);
 
 }

@@ -1,14 +1,19 @@
 package com.lonestack.keylime.mapper;
 
 import com.lonestack.keylime.model.Task;
+import com.lonestack.keylime.query.TaskQuery;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 public interface TaskMapper {
     int insert(Task task);
 
     Task getById(@Param("id") Long id);
 
+    List<Task> getList(TaskQuery taskQuery);
+
     int updateById(Task task);
 
-    int deleteById(@Param("id") Long id);
+    int deleteById(Task task);
 }

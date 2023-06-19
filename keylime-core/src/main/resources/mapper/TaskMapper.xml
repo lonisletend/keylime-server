@@ -22,12 +22,26 @@
     <insert id="insert" parameterType="com.lonestack.keylime.model.Task" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO task (<include refid="Base_Column_List" />)
         VALUES (#{id}, #{planId}, #{title}, #{content}, #{userId}, #{status}, #{complTime},
-        UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0)
+        UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0, 0)
     </insert>
 
     <select id="getById" parameterType="java.lang.Long" resultMap="BaseResultMap">
         SELECT <include refid="Base_Column_List" /> FROM task
         WHERE id = #{id}
+    </select>
+
+    <select id="getList" parameterType="com.lonestack.keylime.query.TaskQuery" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM task
+        WHERE is_deleted = 0
+        AND user_id = #{userId}
+        <if test="planId != null">
+            AND plan_id = #{planId}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY compl_time, id
     </select>
 
     <update id="updateById" parameterType="com.lonestack.keylime.model.Task">
@@ -39,17 +53,11 @@
             <if test="content != null and content != ''">
                 content = #{content},
             </if>
-            <if test="userId != null">
-                user_id = #{userId},
-            </if>
             <if test="status != null">
                 status = #{status},
             </if>
             <if test="complTime != null">
                 compl_time = #{complTime},
-            </if>
-            <if test="isDeleted != null">
-                is_deleted = #{isDeleted},
             </if>
             u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
         </set>
@@ -57,9 +65,12 @@
     </update>
 
 
-    <delete id="deleteById" parameterType="java.lang.Long">
-        DELETE FROM task
+    <delete id="deleteById" parameterType="com.lonestack.keylime.model.Task">
+        UPDATE task
+        SET d_t = UNIX_TIMESTAMP(NOW(3)) * 1000,
+            is_deleted = 1
         WHERE id = #{id}
+          AND user_id = #{userId}
     </delete>
 
 </mapper>

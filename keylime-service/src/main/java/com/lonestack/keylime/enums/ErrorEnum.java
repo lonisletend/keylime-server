@@ -33,7 +33,7 @@ public enum ErrorEnum {
     // Task 5---
     TASK_PLAN_NOT_EXIST(5001, "任务所属计划不存在!"),
     TASK_NOT_EXIST(5002, "任务不存在!"),
-    TASK_TITLE_EXIST(5003, "任务所属计划不存在!"),
+    TASK_TITLE_EXIST(5003, "当前任务名称存在!"),
     TASK_UPDATE_FAILED(5004, "任务不存在, 更新失败!"),
     TASK_DELETE_FAILED(5005, "任务不存在, 删除失败!"),
 
