@@ -70,6 +70,7 @@ public class PlanServiceImpl implements PlanService {
         planDto.setType(PlanEnum.Type.DEFAULT.getKey());
         planDto.setComplNum(0);
         BizAssert.satisfy(planDto.getEndTime() > planDto.getStartTime(), ErrorEnum.PLAN_START_END_TIME_NOT_VALID);
+        planDto.setExpDay((planDto.getEndTime() - planDto.getStartTime() + 1)/86400);
         if (DateUtil.currentSeconds() < planDto.getStartTime()) {
             planDto.setStatus(PlanEnum.Status.INITIALIZED.getKey());
         } else if (DateUtil.currentSeconds() >= planDto.getEndTime()) {

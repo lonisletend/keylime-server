@@ -7,10 +7,7 @@ import com.lonestack.keylime.model.User;
 import com.lonestack.keylime.service.PlanService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -24,34 +21,34 @@ public class PlanController {
 
     private final PlanService planService;
 
-    @RequestMapping("/list")
+    @PostMapping("/list")
     public Result<List<PlanDto>> list(@RequestBody PlanDto planDto) {
         User user = authenticationService.getAuthedUserInfo();
         planDto.setUserId(user.getId());
         return planService.getUserPlanList(planDto);
     }
 
-    @RequestMapping("/{id}")
+    @GetMapping("/{id}")
     public Result<PlanDto> getById(@PathVariable("id") Long id) {
         User user = authenticationService.getAuthedUserInfo();
         return planService.getUserPlanById(id, user.getId());
     }
 
-    @RequestMapping("/add")
+    @PostMapping("/add")
     public Result<Void> add(@RequestBody PlanDto planDto) {
         User user = authenticationService.getAuthedUserInfo();
         planDto.setUserId(user.getId());
         return planService.addPlan(planDto);
     }
 
-    @RequestMapping("update")
+    @PostMapping("update")
     public Result<Void> update(@RequestBody PlanDto planDto) {
         User user = authenticationService.getAuthedUserInfo();
         planDto.setUserId(user.getId());
         return planService.updatePlan(planDto);
     }
 
-    @RequestMapping("/delete")
+    @PostMapping("/delete")
     public Result<Void> delete(@RequestBody PlanDto planDto) {
         User user = authenticationService.getAuthedUserInfo();
         planDto.setUserId(user.getId());

@@ -43,8 +43,8 @@ public class PlanBuilder {
             planDto.setCategoryName(categoryMap.get(plan.getCatId()).getName());
 
             planDto.setCurrDay((int) ((System.currentTimeMillis()/1000 - plan.getStartTime())/86400 + 1));
-            planDto.setCurrDayRatio(BigDecimal.valueOf(planDto.getCurrDay()).divide(BigDecimal.valueOf(planDto.getExpDay()), RoundingMode.HALF_UP));
-            planDto.setComplNumRatio(BigDecimal.valueOf(planDto.getComplNum()).divide(BigDecimal.valueOf(planDto.getExpNum()), RoundingMode.HALF_UP));
+            planDto.setCurrDayRatio(BigDecimal.valueOf(planDto.getCurrDay()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpDay()), 2, RoundingMode.HALF_UP));
+            planDto.setComplNumRatio(BigDecimal.valueOf(planDto.getComplNum()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpNum()), 2, RoundingMode.HALF_UP));
             planDto.setCountDownDay(planDto.getExpDay() - planDto.getCurrDay() + 1);
 
             planDto.setStatusName(statusMap.get(planDto.getStatus()));
@@ -60,8 +60,8 @@ public class PlanBuilder {
         planDto.setCategoryName(category.getName());
 
         planDto.setCurrDay((int) ((System.currentTimeMillis()/1000 - plan.getStartTime())/86400 + 1));
-        planDto.setCurrDayRatio(BigDecimal.valueOf(planDto.getCurrDay()).divide(BigDecimal.valueOf(planDto.getExpDay()), RoundingMode.HALF_UP));
-        planDto.setComplNumRatio(BigDecimal.valueOf(planDto.getComplNum()).divide(BigDecimal.valueOf(planDto.getExpNum()), RoundingMode.HALF_UP));
+        planDto.setCurrDayRatio(BigDecimal.valueOf(planDto.getCurrDay()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpDay()), 2, RoundingMode.HALF_UP));
+        planDto.setComplNumRatio(BigDecimal.valueOf(planDto.getComplNum()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpNum()), 2, RoundingMode.HALF_UP));
 
         return planDto;
     }

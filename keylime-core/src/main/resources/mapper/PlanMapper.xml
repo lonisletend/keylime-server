@@ -46,12 +46,15 @@
         SELECT <include refid="Base_Column_List" />
         FROM plan
         WHERE is_deleted = 0
-            AND user_id = #{userId}
+        AND user_id = #{userId}
+        <if test="catId != null">
+            AND cat_id = #{catId}
+        </if>
         <if test="status != null">
             AND status = #{status}
         </if>
-        <if test="catId != null">
-            AND cat_id = #{catId}
+        <if test="title != null and title != ''">
+            AND title LIKE '%title%'
         </if>
         ORDER BY priority, id
     </select>
