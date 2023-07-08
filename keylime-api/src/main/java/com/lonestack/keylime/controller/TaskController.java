@@ -3,6 +3,7 @@ package com.lonestack.keylime.controller;
 import com.lonestack.keylime.auth.AuthenticationService;
 import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.dto.TaskDto;
+import com.lonestack.keylime.enums.TaskEnum;
 import com.lonestack.keylime.model.User;
 import com.lonestack.keylime.service.TaskService;
 import lombok.RequiredArgsConstructor;
@@ -44,11 +45,25 @@ public class TaskController {
         return taskService.addTask(taskDto);
     }
 
-    @RequestMapping("update")
+    @RequestMapping("/update")
     public Result<Void> update(@RequestBody TaskDto taskDto) {
         User user = authenticationService.getAuthedUserInfo();
         taskDto.setUserId(user.getId());
         return taskService.updateTask(taskDto);
+    }
+
+    @RequestMapping("/complete/{id}")
+    public Result<Void> complete(@PathVariable("id") Long id) {
+        User user = authenticationService.getAuthedUserInfo();
+        TaskDto taskDto = TaskDto.builder().id(id).userId(user.getId()).status(TaskEnum.Status.FINISHED.getKey()).build();
+        return taskService.updateTaskStatus(taskDto);
+    }
+
+    @RequestMapping("/cancel/{id}")
+    public Result<Void> cancel(@PathVariable("id") Long id) {
+        User user = authenticationService.getAuthedUserInfo();
+        TaskDto taskDto = TaskDto.builder().id(id).userId(user.getId()).status(TaskEnum.Status.AWAIT.getKey()).build();
+        return taskService.updateTaskStatus(taskDto);
     }
 
     @RequestMapping("/delete")

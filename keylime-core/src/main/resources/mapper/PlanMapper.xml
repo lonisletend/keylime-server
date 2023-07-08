@@ -86,4 +86,20 @@
         WHERE id = #{id}
         AND user_id = #{userId}
     </delete>
+
+    <update id="completeIncrease">
+        UPDATE plan
+        SET compl_num = compl_num + 1,
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE id = #{id}
+          AND compl_num = #{originComplNum}
+    </update>
+
+    <update id="completeDecrease">
+        UPDATE plan
+        SET compl_num = compl_num - 1,
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE id = #{id}
+          AND compl_num = #{originComplNum}
+    </update>
 </mapper>

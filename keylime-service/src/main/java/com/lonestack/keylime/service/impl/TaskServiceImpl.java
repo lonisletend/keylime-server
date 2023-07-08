@@ -2,10 +2,7 @@ package com.lonestack.keylime.service.impl;
 
 import com.lonestack.keylime.builder.TaskBuilder;
 import com.lonestack.keylime.common.Result;
-import com.lonestack.keylime.common.groups.Insert;
-import com.lonestack.keylime.common.groups.Primary;
-import com.lonestack.keylime.common.groups.Query;
-import com.lonestack.keylime.common.groups.Update;
+import com.lonestack.keylime.common.groups.*;
 import com.lonestack.keylime.dto.TaskDto;
 import com.lonestack.keylime.enums.ErrorEnum;
 import com.lonestack.keylime.enums.TaskEnum;
@@ -23,6 +20,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -48,13 +46,11 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @Transactional
     public Result<Void> updateTask(TaskDto taskDto) {
         ValidateUtils.validate(taskDto, Update.class);
         Task task = taskMapper.getById(taskDto.getId());
         BizAssert.satisfy(task != null && taskDto.getUserId().equals(task.getUserId()), ErrorEnum.TASK_NOT_EXIST);
-        if (TaskEnum.Status.FINISHED.getKey().equals(taskDto.getStatus())) {
-            taskDto.setComplTime(System.currentTimeMillis());
-        }
         try {
             int row = taskMapper.updateById(BeanUtil.copy(taskDto, Task::new));
             BizAssert.satisfy(row == 1, ErrorEnum.TASK_UPDATE_FAILED);
@@ -65,6 +61,29 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    public Result<Void> updateTaskStatus(TaskDto taskDto) {
+        ValidateUtils.validate(taskDto, Done.class);
+        Task task = taskMapper.getById(taskDto.getId());
+        BizAssert.satisfy(task != null && taskDto.getUserId().equals(task.getUserId()), ErrorEnum.TASK_NOT_EXIST);
+        if (!task.getStatus().equals(taskDto.getStatus())) {
+            // 状态发生变化 更新计划
+            Plan plan = planMapper.getById(task.getPlanId());
+            if (TaskEnum.Status.FINISHED.getKey().equals(taskDto.getStatus())) {
+                taskDto.setComplTime(System.currentTimeMillis());
+                int row = planMapper.completeIncrease(plan.getId(), plan.getComplNum());
+                BizAssert.satisfy(row == 1, ErrorEnum.PLAN_UPDATE_FAILED);
+            } else {
+                int row = planMapper.completeDecrease(plan.getId(), plan.getComplNum());
+                BizAssert.satisfy(row == 1, ErrorEnum.PLAN_UPDATE_FAILED);
+            }
+            int row = taskMapper.updateById(BeanUtil.copy(taskDto, Task::new));
+            BizAssert.satisfy(row == 1, ErrorEnum.TASK_UPDATE_FAILED);
+        }
+        return Result.voidTrue();
+    }
+
+    @Override
+    @Transactional
     public Result<Void> deleteTask(TaskDto taskDto) {
         Task task = taskMapper.getById(taskDto.getId());
         BizAssert.satisfy(task != null && taskDto.getUserId().equals(task.getUserId()), ErrorEnum.TASK_NOT_EXIST);
@@ -78,6 +97,11 @@ public class TaskServiceImpl implements TaskService {
         ValidateUtils.validate(taskDto, Query.class);
         TaskQuery taskQuery = BeanUtil.copy(taskDto, TaskQuery::new);
         List<Task> taskList = taskMapper.getList(taskQuery);
+        if (TaskEnum.Status.AWAIT.getKey().equals(taskDto.getStatus())) {
+            taskList.sort(Comparator.comparingLong(Task::getCt));
+        } else if (TaskEnum.Status.FINISHED.getKey().equals(taskDto.getStatus())) {
+            taskList.sort(Comparator.comparingLong(Task::getComplTime).thenComparingLong(Task::getId));
+        }
         return new Result<>(BeanUtil.copyList(taskList, TaskDto::new));
     }
 

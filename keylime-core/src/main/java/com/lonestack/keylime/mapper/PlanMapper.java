@@ -16,4 +16,8 @@ public interface PlanMapper {
     int updateById(Plan plan);
 
     int deleteById(PlanQuery query);
+
+    int completeIncrease(@Param("id") Long id, @Param("originComplNum") Integer originComplNum);
+
+    int completeDecrease(@Param("id") Long id, @Param("originComplNum") Integer originComplNum);
 }

@@ -21,7 +21,7 @@ public final class PlanEnum {
     @Getter
     @AllArgsConstructor
     public enum Status {
-        INITIALIZED(0, "初始化"),
+        INITIALIZED(0, "未开始"),
         IN_PROGRESS(5, "进行中"),
         PAUSED(10, "暂停中"),
         COMPLETED(15, "已完成"),

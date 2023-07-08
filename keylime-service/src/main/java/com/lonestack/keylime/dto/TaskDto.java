@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class TaskDto {
 
-    @NotNull(groups = {Update.class, Delete.class, Primary.class}, message = "任务Id不能为空!")
+    @NotNull(groups = {Update.class, Delete.class, Primary.class, Done.class}, message = "任务Id不能为空!")
     private Long id;
 
     @NotNull(groups = {Insert.class, Query.class}, message = "计划Id不能为空!")
@@ -29,6 +29,7 @@ public class TaskDto {
     @NotNull(groups = {Insert.class, Update.class, Delete.class, Query.class, Primary.class}, message = "用户Id不能为空!")
     private Long userId;
 
+    @NotNull(groups = {Done.class}, message = "任务状态不能为空!")
     private Integer status;
     private Long complTime;
     private Long ct;

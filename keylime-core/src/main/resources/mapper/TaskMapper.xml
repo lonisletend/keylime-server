@@ -41,7 +41,6 @@
         <if test="status != null">
             AND status = #{status}
         </if>
-        ORDER BY compl_time, id
     </select>
 
     <update id="updateById" parameterType="com.lonestack.keylime.model.Task">

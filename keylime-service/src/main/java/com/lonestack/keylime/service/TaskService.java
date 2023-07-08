@@ -11,6 +11,8 @@ public interface TaskService {
 
     Result<Void> updateTask(TaskDto taskDto);
 
+    Result<Void> updateTaskStatus(TaskDto taskDto);
+
     Result<Void> deleteTask(TaskDto taskDto);
 
     Result<List<TaskDto>> getPlanTaskList(TaskDto taskDto);
