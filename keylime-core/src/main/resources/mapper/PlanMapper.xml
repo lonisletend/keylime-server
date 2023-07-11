@@ -54,7 +54,7 @@
             AND status = #{status}
         </if>
         <if test="title != null and title != ''">
-            AND title LIKE '%title%'
+            AND title LIKE concat('%', #{title}, '%')
         </if>
         ORDER BY priority, id
     </select>

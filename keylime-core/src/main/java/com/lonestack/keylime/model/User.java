@@ -1,5 +1,6 @@
 package com.lonestack.keylime.model;
 
+import cn.hutool.crypto.SecureUtil;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,6 +40,8 @@ public class User implements UserDetails {
      * 邮箱
      */
     private String email;
+
+    private String gravatar;
 
     /**
      * 用户简介
@@ -98,5 +101,9 @@ public class User implements UserDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public void initGravatarUrl(String baseUrl) {
+        gravatar = baseUrl + SecureUtil.md5(email);
     }
 }

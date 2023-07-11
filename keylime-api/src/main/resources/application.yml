@@ -52,3 +52,9 @@ mybatis:
   mapper-locations: classpath:mapper/*.xml             # mapper????
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # ????? Mybatis ??
+
+#gravatar:
+#  base:
+#    url:https://www.gravatar.com/avatar/
+
+gravatar.base.url: https://www.gravatar.com/avatar/

@@ -1,5 +1,6 @@
 package com.lonestack.keylime.dto;
 
+import com.lonestack.keylime.model.User;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,5 +13,7 @@ import lombok.NoArgsConstructor;
 public class AuthenticationResponse {
 
     private String token;
+
+    private User user;
 
 }

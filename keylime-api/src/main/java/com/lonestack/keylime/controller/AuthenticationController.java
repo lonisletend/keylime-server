@@ -11,6 +11,7 @@ import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -22,6 +23,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthenticationController {
+
+    @Value("${gravatar.base.url}")
+    private String gravatarBaseUrl;
 
     private final AuthenticationService authenticationService;
 
@@ -41,6 +45,7 @@ public class AuthenticationController {
             }
             User user = (User) authentication.getPrincipal();
             user.setPassword(null);
+            user.initGravatarUrl(gravatarBaseUrl);
             return new Result<>(user);
         } catch (Exception e) {
             return new Result<>(-1, e.getMessage());
