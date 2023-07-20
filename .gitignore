@@ -56,3 +56,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# configuration files
+application-prod.yml
+
+# ssl keystore
+keystore.p12

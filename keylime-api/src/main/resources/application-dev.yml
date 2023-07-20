@@ -1,0 +1,60 @@
+############################################################
+#
+# web????? ??:8088
+############################################################
+server:
+  port: 8088
+  tomcat:
+    uri-encoding: UTF-8
+  max-http-header-size: 80KB
+
+############################################################
+#
+# ???????
+#
+############################################################
+spring:
+  datasource:                                          # ????????
+    type: com.zaxxer.hikari.HikariDataSource           # ?????:HikariCP
+    driver-class-name: com.mysql.cj.jdbc.Driver        # mysql??
+    url: jdbc:mysql://localhost:3306/keylime?useSSL=false&useUnicode=true&characterEncoding=UTF-8&autoReconnect=TRUE
+    username: keylime
+    password: KeyLime123456.
+  hikari:
+    connection-timeout: 30000                          # ??????????????(??),????????????????SQ
+    minimum-idle: 5                                    # ?????
+    maximum-pool-size: 20                              # ?????
+    auto-commit: true                                  # ????
+    idle-timeout: 600000                               # ?????????(??),??????(retired),??:10??
+    pool-name: DateSourceHikariCP                      # ?????
+    max-lifetime: 1800000                              # ???????(??),????????????(retired),??:30??
+    connection-test-query: SELECT 1
+  data:
+    redis:
+      database: 0
+      host: localhost
+      port: 6379
+      password: Yxj123456
+      lettuce:
+        pool:
+          max-active: 8
+          max-wait: -1
+          max-idle: 8
+          min-idle: 0
+
+############################################################
+#
+# mybatis ??
+#
+############################################################
+mybatis:
+  type-aliases-package: com.lonestack.keylime.model     # ??POJO??????
+  mapper-locations: classpath:mapper/*.xml             # mapper????
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # ????? Mybatis ??
+
+#gravatar:
+#  base:
+#    url:https://www.gravatar.com/avatar/
+
+gravatar.base.url: https://www.gravatar.com/avatar/

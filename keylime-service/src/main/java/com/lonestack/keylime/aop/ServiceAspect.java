@@ -24,7 +24,7 @@ public class ServiceAspect {
     public Object around(ProceedingJoinPoint joinPoint) {
 
         try {
-            String method = joinPoint.getSignature().getDeclaringTypeName() + joinPoint.getSignature().getName();
+            String method = joinPoint.getSignature().getDeclaringTypeName() + "." + joinPoint.getSignature().getName();
             log.info("Aspect execute method: {}, args: {}", method, JSON.toJSONString(joinPoint.getArgs()));
             return joinPoint.proceed();
         } catch (IllegalArgumentException e) {
