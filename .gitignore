@@ -59,6 +59,7 @@ build/
 
 # configuration files
 application-prod.yml
+application-devssl.yml
 
 # ssl keystore
 keystore.p12
