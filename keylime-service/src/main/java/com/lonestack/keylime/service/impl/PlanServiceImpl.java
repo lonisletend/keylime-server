@@ -69,15 +69,7 @@ public class PlanServiceImpl implements PlanService {
 
         planDto.setType(PlanEnum.Type.DEFAULT.getKey());
         planDto.setComplNum(0);
-        BizAssert.satisfy(planDto.getEndTime() > planDto.getStartTime(), ErrorEnum.PLAN_START_END_TIME_NOT_VALID);
-        planDto.setExpDay((planDto.getEndTime() - planDto.getStartTime() + 1)/86400);
-        if (DateUtil.currentSeconds() < planDto.getStartTime()) {
-            planDto.setStatus(PlanEnum.Status.INITIALIZED.getKey());
-        } else if (DateUtil.currentSeconds() >= planDto.getEndTime()) {
-            planDto.setStatus(PlanEnum.Status.OVERDUE.getKey());
-        } else {
-            planDto.setStatus(PlanEnum.Status.IN_PROGRESS.getKey());
-        }
+        handlePlanDtoInfo(planDto);
         Plan plan = BeanUtil.copy(planDto, Plan::new);
         try {
             planMapper.insert(plan);
@@ -87,10 +79,23 @@ public class PlanServiceImpl implements PlanService {
         return Result.voidTrue();
     }
 
+    private void handlePlanDtoInfo(PlanDto planDto) {
+        BizAssert.satisfy(planDto.getEndTime() > planDto.getStartTime(), ErrorEnum.PLAN_START_END_TIME_NOT_VALID);
+        planDto.setExpDay((planDto.getEndTime() - planDto.getStartTime() + 1)/86400);
+        if (DateUtil.currentSeconds() < planDto.getStartTime()) {
+            planDto.setStatus(PlanEnum.Status.INITIALIZED.getKey());
+        } else if (DateUtil.currentSeconds() >= planDto.getEndTime()) {
+            planDto.setStatus(PlanEnum.Status.OVERDUE.getKey());
+        } else {
+            planDto.setStatus(PlanEnum.Status.IN_PROGRESS.getKey());
+        }
+    }
+
     @Override
     @Transactional
     public Result<Void> updatePlan(PlanDto planDto) {
         ValidateUtils.validate(planDto, Update.class);
+        handlePlanDtoInfo(planDto);
         Plan plan = BeanUtil.copy(planDto, Plan::new);
         try {
             int row = planMapper.updateById(plan);
