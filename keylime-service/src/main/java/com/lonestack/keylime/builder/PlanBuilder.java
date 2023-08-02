@@ -43,12 +43,18 @@ public class PlanBuilder {
             planDto.setCategoryName(categoryMap.get(plan.getCatId()).getName());
 
             planDto.setCurrDay((int) ((System.currentTimeMillis()/1000 - plan.getStartTime())/86400 + 1));
-            planDto.setCurrDayRatio(BigDecimal.valueOf(planDto.getCurrDay()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpDay()), 2, RoundingMode.HALF_UP));
+            BigDecimal currDayRatio = BigDecimal.valueOf(planDto.getCurrDay()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpDay()), 2, RoundingMode.HALF_UP);
+            if (currDayRatio.compareTo(BigDecimal.ZERO) < 0) {
+                planDto.setCurrDayRatio(BigDecimal.ZERO);
+            } else if (currDayRatio.compareTo(BigDecimal.valueOf(100)) > 0) {
+                planDto.setCurrDayRatio(BigDecimal.valueOf(100));
+            } else {
+                planDto.setCurrDayRatio(currDayRatio);
+            }
             planDto.setComplNumRatio(BigDecimal.valueOf(planDto.getComplNum()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpNum()), 2, RoundingMode.HALF_UP));
-            planDto.setCountDownDay(planDto.getExpDay() - planDto.getCurrDay() + 1);
-
+            int countDownDay = planDto.getExpDay() - planDto.getCurrDay() + 1;
+            planDto.setCountDownDay(Math.max(countDownDay, 0));
             planDto.setStatusName(statusMap.get(planDto.getStatus()));
-
             planDtoList.add(planDto);
 
         });
@@ -58,9 +64,22 @@ public class PlanBuilder {
     public PlanDto buildPlanInfo() {
         PlanDto planDto = BeanUtil.copy(plan, PlanDto::new);
         planDto.setCategoryName(category.getName());
-
-        planDto.setCurrDay((int) ((System.currentTimeMillis()/1000 - plan.getStartTime())/86400 + 1));
-        planDto.setCurrDayRatio(BigDecimal.valueOf(planDto.getCurrDay()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpDay()), 2, RoundingMode.HALF_UP));
+        int currDay = (int) ((System.currentTimeMillis()/1000 - plan.getStartTime())/86400 + 1);
+        if (currDay < 0) {
+            planDto.setCurrDay(0);
+        } else if (currDay > planDto.getExpDay()){
+            planDto.setCurrDay(planDto.getExpDay());
+        } else {
+            planDto.setCurrDay(currDay);
+        }
+        BigDecimal currDayRatio = BigDecimal.valueOf(planDto.getCurrDay()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpDay()), 2, RoundingMode.HALF_UP);
+        if (currDayRatio.compareTo(BigDecimal.ZERO) < 0) {
+            planDto.setCurrDayRatio(BigDecimal.ZERO);
+        } else if (currDayRatio.compareTo(BigDecimal.valueOf(100)) > 0) {
+            planDto.setCurrDayRatio(BigDecimal.valueOf(100));
+        } else {
+            planDto.setCurrDayRatio(currDayRatio);
+        }
         planDto.setComplNumRatio(BigDecimal.valueOf(planDto.getComplNum()).multiply(BigDecimal.valueOf(100)).divide(BigDecimal.valueOf(planDto.getExpNum()), 2, RoundingMode.HALF_UP));
 
         return planDto;
