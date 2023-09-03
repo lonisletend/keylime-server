@@ -59,6 +59,17 @@
         ORDER BY priority, id
     </select>
 
+    <select id="getRefreshList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM plan
+        WHERE is_deleted = 0
+        AND (
+        ( status = 0 AND UNIX_TIMESTAMP() >= start_time ) OR
+        ( status = 5 AND compl_num >= exp_num ) OR
+        ( status = 5 AND UNIX_TIMESTAMP() >= end_time )
+        )
+    </select>
+
     <update id="updateById" parameterType="com.lonestack.keylime.model.Plan">
         UPDATE plan
         <set>
