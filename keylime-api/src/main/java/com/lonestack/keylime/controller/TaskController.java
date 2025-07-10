@@ -2,12 +2,14 @@ package com.lonestack.keylime.controller;
 
 import com.lonestack.keylime.auth.AuthenticationService;
 import com.lonestack.keylime.common.Result;
+import com.lonestack.keylime.common.groups.Schedule;
 import com.lonestack.keylime.dto.TaskDto;
 import com.lonestack.keylime.enums.TaskEnum;
 import com.lonestack.keylime.model.User;
 import com.lonestack.keylime.service.TaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -64,6 +66,14 @@ public class TaskController {
         User user = authenticationService.getAuthedUserInfo();
         TaskDto taskDto = TaskDto.builder().id(id).userId(user.getId()).status(TaskEnum.Status.AWAIT.getKey()).build();
         return taskService.updateTaskStatus(taskDto);
+    }
+
+    @RequestMapping("/schedule")
+    public Result<Void> schedule(@RequestBody @Validated(Schedule.class) TaskDto taskDto) {
+        User user = authenticationService.getAuthedUserInfo();
+        taskDto.setUserId(user.getId());
+        taskDto.setStatus(TaskEnum.Status.SCHEDULING.getKey());
+        return taskService.updateTask(taskDto);
     }
 
     @RequestMapping("/delete")

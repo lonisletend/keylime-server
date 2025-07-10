@@ -13,6 +13,8 @@ public interface PlanMapper {
 
     List<Plan> getList(PlanQuery query);
 
+    List<Plan> getListByIds(@Param("ids") List<Long> ids);
+
     List<Plan> getRefreshList();
 
     int updateById(Plan plan);

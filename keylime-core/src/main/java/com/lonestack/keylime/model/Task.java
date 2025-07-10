@@ -16,6 +16,7 @@ public class Task {
     private String content;
     private Long userId;
     private Integer status;
+    private Integer scheduleTime;
     private Long complTime;
     private Long ct;
     private Long ut;

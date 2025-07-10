@@ -6,6 +6,7 @@ import com.lonestack.keylime.common.groups.*;
 import com.lonestack.keylime.dto.TaskDto;
 import com.lonestack.keylime.enums.ErrorEnum;
 import com.lonestack.keylime.enums.TaskEnum;
+import com.lonestack.keylime.mapper.CategoryMapper;
 import com.lonestack.keylime.mapper.PlanMapper;
 import com.lonestack.keylime.mapper.TaskMapper;
 import com.lonestack.keylime.model.Plan;
@@ -30,6 +31,8 @@ public class TaskServiceImpl implements TaskService {
     private final TaskMapper taskMapper;
 
     private final PlanMapper planMapper;
+
+    private final CategoryMapper categoryMapper;
 
     @Override
     @Transactional
@@ -96,12 +99,33 @@ public class TaskServiceImpl implements TaskService {
     public Result<List<TaskDto>> getPlanTaskList(TaskDto taskDto) {
         ValidateUtils.validate(taskDto, Query.class);
         TaskQuery taskQuery = BeanUtil.copy(taskDto, TaskQuery::new);
+
+        // 如果包含scheduleTime，计算当天的开始和结束时间戳
+        if (taskDto.getScheduleTime() != null) {
+            // scheduleTime是秒级凌晨时间戳，计算当天00:00:00和23:59:59的时间戳
+            int dayStartTimestamp = taskDto.getScheduleTime();
+            int dayEndTimestamp = dayStartTimestamp + 24 * 60 * 60 - 1; // 加上一天的秒数减1
+
+            taskQuery.setStartScheduleTime(dayStartTimestamp);
+            taskQuery.setEndScheduleTime(dayEndTimestamp);
+        }
+
         List<Task> taskList = taskMapper.getList(taskQuery);
-        if (TaskEnum.Status.AWAIT.getKey().equals(taskDto.getStatus())) {
+
+        // 根据查询条件决定排序方式
+        if (taskDto.getScheduleTime() != null) {
+            // 当传入scheduleTime参数时，按scheduleTime排序
+            taskList.sort(Comparator.comparing(Task::getScheduleTime, Comparator.nullsLast(Integer::compareTo)));
+
+            // 使用TaskBuilder补充计划和分类信息
+            TaskBuilder taskBuilder = new TaskBuilder(planMapper, categoryMapper);
+            return new Result<>(taskBuilder.buildTaskDtoListWithPlanAndCategory(taskList, taskDto.getUserId()));
+        } else if (TaskEnum.Status.AWAIT.getKey().equals(taskDto.getStatus())) {
             taskList.sort(Comparator.comparingLong(Task::getCt));
         } else if (TaskEnum.Status.FINISHED.getKey().equals(taskDto.getStatus())) {
             taskList.sort(Comparator.comparingLong(Task::getComplTime).thenComparingLong(Task::getId));
         }
+
         return new Result<>(BeanUtil.copyList(taskList, TaskDto::new));
     }
 
