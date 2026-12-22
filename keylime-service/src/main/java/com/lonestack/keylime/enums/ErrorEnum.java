@@ -29,6 +29,7 @@ public enum ErrorEnum {
     PLAN_START_END_TIME_NOT_VALID(4004, "计划开始结束时间错误!"),
     PLAN_CATEGORY_NOT_EXIST(4005, "计划指定的分类不存在!"),
     PLAN_NOT_EXIST(4006, "计划不存在!"),
+    PLAN_ARCHIVE_FAILED(4007, "计划不存在, 归档失败!"),
 
     // Task 5---
     TASK_PLAN_NOT_EXIST(5001, "任务所属计划不存在!"),

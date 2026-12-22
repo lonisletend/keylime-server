@@ -15,6 +15,8 @@ public interface PlanService {
 
     Result<Void> updatePlan(PlanDto planDto);
 
+    Result<Void> archivePlan(PlanDto planDto);
+
     Result<Void> deletePlan(PlanDto planDto);
 
     Result<Integer> refreshAllPlan();

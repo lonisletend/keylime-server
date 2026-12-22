@@ -107,7 +107,13 @@ public class PlanServiceImpl implements PlanService {
         ValidateUtils.validate(planDto, Update.class);
         Plan plan = planMapper.getById(planDto.getId());
         BizAssert.satisfy(plan != null, ErrorEnum.PLAN_NOT_EXIST);
-        handlePlanDtoInfo(planDto, plan.getComplNum() >= plan.getExpNum());
+        if (Objects.equals(plan.getStatus(), PlanEnum.Status.ARCHIVED.getKey())) {
+            BizAssert.satisfy(planDto.getEndTime() > planDto.getStartTime(), ErrorEnum.PLAN_START_END_TIME_NOT_VALID);
+            planDto.setExpDay((planDto.getEndTime() - planDto.getStartTime() + 1) / 86400);
+            planDto.setStatus(PlanEnum.Status.ARCHIVED.getKey());
+        } else {
+            handlePlanDtoInfo(planDto, plan.getComplNum() >= plan.getExpNum());
+        }
         Plan updatePlan = BeanUtil.copy(planDto, Plan::new);
         try {
             int row = planMapper.updateById(updatePlan);
@@ -115,6 +121,19 @@ public class PlanServiceImpl implements PlanService {
         } catch (DuplicateKeyException e) {
             throw ErrorEnum.PLAN_TITLE_EXIST.bizException();
         }
+        return Result.voidTrue();
+    }
+
+    @Override
+    @Transactional
+    public Result<Void> archivePlan(PlanDto planDto) {
+        ValidateUtils.validate(planDto, Delete.class);
+        Plan updatePlan = new Plan();
+        updatePlan.setId(planDto.getId());
+        updatePlan.setUserId(planDto.getUserId());
+        updatePlan.setStatus(PlanEnum.Status.ARCHIVED.getKey());
+        int row = planMapper.updateById(updatePlan);
+        BizAssert.satisfy(row == 1, ErrorEnum.PLAN_ARCHIVE_FAILED);
         return Result.voidTrue();
     }
 

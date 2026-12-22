@@ -26,6 +26,7 @@ public final class PlanEnum {
         PAUSED(10, "暂停中"),
         COMPLETED(15, "已完成"),
         OVERDUE(20, "已逾期"),
+        ARCHIVED(50, "已归档")
         ;
 
         private final int key;

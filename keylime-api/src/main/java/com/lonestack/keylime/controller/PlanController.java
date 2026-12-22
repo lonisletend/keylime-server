@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -46,6 +47,13 @@ public class PlanController {
         User user = authenticationService.getAuthedUserInfo();
         planDto.setUserId(user.getId());
         return planService.updatePlan(planDto);
+    }
+
+    @PostMapping("/archive")
+    public Result<Void> archive(@RequestBody PlanDto planDto) {
+        User user = authenticationService.getAuthedUserInfo();
+        planDto.setUserId(user.getId());
+        return planService.archivePlan(planDto);
     }
 
     @PostMapping("/delete")
