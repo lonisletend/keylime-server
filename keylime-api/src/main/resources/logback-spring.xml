@@ -19,7 +19,9 @@
         </encoder>
     </appender>
 
-    <root level="DEBUG">
+    <logger name="com.lonestack.keylime" level="DEBUG" />
+
+    <root level="INFO">
         <appender-ref ref="CONSOLE" />
         <appender-ref ref="FILE" />
     </root>
