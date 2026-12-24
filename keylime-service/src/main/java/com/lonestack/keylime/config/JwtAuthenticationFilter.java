@@ -2,6 +2,7 @@ package com.lonestack.keylime.config;
 
 import com.lonestack.keylime.auth.JwtService;
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,6 +44,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             username = jwtService.extractUsername(jwt);
         } catch (ExpiredJwtException e) {
             log.info("Token expired: {}", jwt);
+        } catch (JwtException e) {
+            log.warn("Invalid JWT token: {}", e.getMessage());
         }
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);

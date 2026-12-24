@@ -76,7 +76,7 @@ public class AuthenticationService {
     public void logout(String username, String token) {
         User user = userMapper.selectByUsername(username);
         if (user != null && jwtService.isValidCachedToken(user.getUsername(), token)) {
-            jwtService.deleteCachedUserToken(user.getUsername());
+            jwtService.deleteCachedUserToken(user.getUsername(), token);
         }
     }
 

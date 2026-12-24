@@ -59,3 +59,8 @@ mybatis:
 
 #gravatar.base.url: https://www.gravatar.com/avatar/
 gravatar.base.url: https://gravatar.loli.net/avatar/
+
+keylime:
+  auth:
+    token-expire-days: 3
+    max-devices: 3
