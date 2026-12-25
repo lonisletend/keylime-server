@@ -64,20 +64,33 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @Transactional
     public Result<Void> updateTaskStatus(TaskDto taskDto) {
         ValidateUtils.validate(taskDto, Done.class);
         Task task = taskMapper.getById(taskDto.getId());
         BizAssert.satisfy(task != null && taskDto.getUserId().equals(task.getUserId()), ErrorEnum.TASK_NOT_EXIST);
-        if (!task.getStatus().equals(taskDto.getStatus())) {
+        Integer targetStatus = taskDto.getStatus();
+        if (TaskEnum.Status.AWAIT.getKey().equals(targetStatus)
+                && task.getScheduleTime() != null
+                && task.getScheduleTime() > 0) {
+            targetStatus = TaskEnum.Status.SCHEDULING.getKey();
+            taskDto.setStatus(targetStatus);
+        }
+        if (!task.getStatus().equals(targetStatus)) {
             // 状态发生变化 更新计划
             Plan plan = planMapper.getById(task.getPlanId());
-            if (TaskEnum.Status.FINISHED.getKey().equals(taskDto.getStatus())) {
+            boolean wasFinished = TaskEnum.Status.FINISHED.getKey().equals(task.getStatus());
+            boolean toFinished = TaskEnum.Status.FINISHED.getKey().equals(targetStatus);
+            if (!wasFinished && toFinished) {
                 taskDto.setComplTime(System.currentTimeMillis());
                 int row = planMapper.completeIncrease(plan.getId(), plan.getComplNum());
                 BizAssert.satisfy(row == 1, ErrorEnum.PLAN_UPDATE_FAILED);
-            } else {
-                int row = planMapper.completeDecrease(plan.getId(), plan.getComplNum());
-                BizAssert.satisfy(row == 1, ErrorEnum.PLAN_UPDATE_FAILED);
+            } else if (wasFinished && !toFinished) {
+                taskDto.setComplTime(0L);
+                if (plan != null && plan.getComplNum() != null && plan.getComplNum() > 0) {
+                    int row = planMapper.completeDecrease(plan.getId(), plan.getComplNum());
+                    BizAssert.satisfy(row == 1, ErrorEnum.PLAN_UPDATE_FAILED);
+                }
             }
             int row = taskMapper.updateById(BeanUtil.copy(taskDto, Task::new));
             BizAssert.satisfy(row == 1, ErrorEnum.TASK_UPDATE_FAILED);
