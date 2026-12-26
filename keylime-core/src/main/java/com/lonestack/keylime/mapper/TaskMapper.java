@@ -16,4 +16,10 @@ public interface TaskMapper {
     int updateById(Task task);
 
     int deleteById(Task task);
+
+    List<Task> listPendingReminders(@Param("windowStart") int windowStart,
+                                    @Param("windowEnd") int windowEnd,
+                                    @Param("limit") int limit);
+
+    int markReminded(@Param("id") Long id);
 }

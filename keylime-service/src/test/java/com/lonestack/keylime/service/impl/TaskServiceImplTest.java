@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -167,5 +168,55 @@ class TaskServiceImplTest {
         verify(planMapper, never()).completeDecrease(anyLong(), anyInt());
         verify(planMapper, never()).completeIncrease(anyLong(), anyInt());
         verify(taskMapper, never()).updateById(any(Task.class));
+    }
+
+    @Test
+    void updateTask_reschedulingResetsRemindedFlag() {
+        Task existing = new Task();
+        existing.setId(14L);
+        existing.setUserId(100L);
+        existing.setScheduleTime(1766678400);
+        existing.setReminded(1);
+
+        when(taskMapper.getById(14L)).thenReturn(existing);
+        when(taskMapper.updateById(any(Task.class))).thenReturn(1);
+
+        TaskDto dto = TaskDto.builder()
+                .id(14L)
+                .userId(100L)
+                .title("Updated schedule")
+                .scheduleTime(1766682000)
+                .build();
+
+        taskService.updateTask(dto);
+
+        ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
+        verify(taskMapper).updateById(captor.capture());
+        assertEquals(0, captor.getValue().getReminded());
+        assertEquals(1766682000, captor.getValue().getScheduleTime());
+    }
+
+    @Test
+    void updateTask_editingWithoutScheduleChangePreservesReminded() {
+        Task existing = new Task();
+        existing.setId(15L);
+        existing.setUserId(100L);
+        existing.setScheduleTime(1766678400);
+        existing.setReminded(1);
+
+        when(taskMapper.getById(15L)).thenReturn(existing);
+        when(taskMapper.updateById(any(Task.class))).thenReturn(1);
+
+        TaskDto dto = TaskDto.builder()
+                .id(15L)
+                .userId(100L)
+                .title("Updated title only")
+                .build();
+
+        taskService.updateTask(dto);
+
+        ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
+        verify(taskMapper).updateById(captor.capture());
+        assertNull(captor.getValue().getReminded());
     }
 }

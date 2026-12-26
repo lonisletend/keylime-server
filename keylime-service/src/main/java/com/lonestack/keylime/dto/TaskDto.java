@@ -30,6 +30,7 @@ public class TaskDto {
     private Integer status;
     @NotNull(groups = {Schedule.class}, message = "日程时间不能为空!")
     private Integer scheduleTime;
+    private Integer reminded;
     private Long complTime;
     private Long ct;
     private Long ut;

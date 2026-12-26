@@ -9,6 +9,7 @@
         <result column="user_id" property="userId" />
         <result column="status" property="status" />
         <result column="schedule_time" property="scheduleTime" />
+        <result column="reminded" property="reminded" />
         <result column="compl_time" property="complTime" />
         <result column="c_t" property="ct" />
         <result column="u_t" property="ut" />
@@ -17,12 +18,12 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, plan_id, title, content, user_id, status, schedule_time, compl_time, c_t, u_t, d_t, is_deleted
+        id, plan_id, title, content, user_id, status, schedule_time, reminded, compl_time, c_t, u_t, d_t, is_deleted
     </sql>
 
     <insert id="insert" parameterType="com.lonestack.keylime.model.Task" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO task (<include refid="Base_Column_List" />)
-        VALUES (#{id}, #{planId}, #{title}, #{content}, #{userId}, #{status}, 0, #{complTime},
+        VALUES (#{id}, #{planId}, #{title}, #{content}, #{userId}, #{status}, 0, 0, #{complTime},
         UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0, 0)
     </insert>
 
@@ -65,6 +66,9 @@
             <if test="scheduleTime != null">
                 schedule_time = #{scheduleTime},
             </if>
+            <if test="reminded != null">
+                reminded = #{reminded},
+            </if>
             <if test="complTime != null">
                 compl_time = #{complTime},
             </if>
@@ -81,5 +85,31 @@
         WHERE id = #{id}
           AND user_id = #{userId}
     </delete>
+
+    <select id="listPendingReminders" resultMap="BaseResultMap">
+        SELECT t.id, t.plan_id, t.title, t.content, t.user_id, t.status, t.schedule_time, t.reminded,
+               t.compl_time, t.c_t, t.u_t, t.d_t, t.is_deleted
+        FROM task t
+        WHERE t.status = 2
+          AND t.is_deleted = 0
+          AND t.reminded = 0
+          AND t.schedule_time &gt;= #{windowStart}
+          AND t.schedule_time &lt;= #{windowEnd}
+          AND EXISTS (
+              SELECT 1 FROM user_push_subscription s WHERE s.user_id = t.user_id
+          )
+        ORDER BY t.schedule_time ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="markReminded">
+        UPDATE task
+        SET reminded = 1,
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE id = #{id}
+          AND reminded = 0
+          AND status = 2
+          AND is_deleted = 0
+    </update>
 
 </mapper>

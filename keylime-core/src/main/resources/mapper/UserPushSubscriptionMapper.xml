@@ -1,0 +1,68 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lonestack.keylime.mapper.UserPushSubscriptionMapper">
+
+    <resultMap id="BaseResultMap" type="com.lonestack.keylime.model.UserPushSubscription">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="endpoint" property="endpoint" />
+        <result column="endpoint_hash" property="endpointHash" />
+        <result column="p256dh" property="p256dh" />
+        <result column="auth" property="auth" />
+        <result column="device_name" property="deviceName" />
+        <result column="c_t" property="ct" />
+        <result column="u_t" property="ut" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, endpoint, endpoint_hash, p256dh, auth, device_name, c_t, u_t
+    </sql>
+
+    <insert id="upsert" parameterType="com.lonestack.keylime.model.UserPushSubscription" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_push_subscription (
+            user_id, endpoint, endpoint_hash, p256dh, auth, device_name, c_t, u_t
+        ) VALUES (
+            #{userId}, #{endpoint}, #{endpointHash}, #{p256dh}, #{auth}, #{deviceName},
+            UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000
+        )
+        ON DUPLICATE KEY UPDATE
+            user_id = VALUES(user_id),
+            endpoint = VALUES(endpoint),
+            p256dh = VALUES(p256dh),
+            auth = VALUES(auth),
+            device_name = VALUES(device_name),
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+    </insert>
+
+    <select id="listByUserId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user_push_subscription
+        WHERE user_id = #{userId}
+        ORDER BY u_t DESC, id DESC
+    </select>
+
+    <select id="getByUserIdAndEndpointHash" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM user_push_subscription
+        WHERE user_id = #{userId}
+          AND endpoint_hash = #{endpointHash}
+        LIMIT 1
+    </select>
+
+    <delete id="deleteByUserIdAndEndpointHash">
+        DELETE FROM user_push_subscription
+        WHERE user_id = #{userId}
+          AND endpoint_hash = #{endpointHash}
+    </delete>
+
+    <delete id="deleteByIdAndUserId">
+        DELETE FROM user_push_subscription
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </delete>
+
+    <delete id="deleteById">
+        DELETE FROM user_push_subscription
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

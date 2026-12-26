@@ -58,8 +58,10 @@ build/
 .vscode/
 
 # configuration files
-application-prod.yml
 application-devssl.yml
+.env
+*.env
+!*.env.example
 
 # ssl keystore
 keystore.p12

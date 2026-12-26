@@ -1,0 +1,17 @@
+[Unit]
+Description=Keylime Spring Boot API
+After=network.target
+
+[Service]
+User=lonisletend
+WorkingDirectory=/opt/apps/keylime
+EnvironmentFile=/opt/apps/keylime/prod.env
+ExecStart=/home/lonisletend/.sdkman/candidates/java/current/bin/java -Xmx512M -jar keylime.jar --spring.profiles.active=prod
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

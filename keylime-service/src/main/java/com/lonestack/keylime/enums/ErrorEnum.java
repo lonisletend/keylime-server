@@ -38,6 +38,11 @@ public enum ErrorEnum {
     TASK_UPDATE_FAILED(5004, "任务不存在, 更新失败!"),
     TASK_DELETE_FAILED(5005, "任务不存在, 删除失败!"),
 
+    // Push 6---
+    PUSH_NOT_ENABLED(6001, "服务端未配置 Web Push 推送密钥!"),
+    PUSH_SUBSCRIPTION_INVALID(6002, "推送订阅参数不合法!"),
+    PUSH_SUBSCRIPTION_NOT_FOUND(6003, "推送订阅不存在!"),
+
 
     ;
     private final int code;

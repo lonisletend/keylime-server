@@ -55,7 +55,11 @@ public class TaskServiceImpl implements TaskService {
         Task task = taskMapper.getById(taskDto.getId());
         BizAssert.satisfy(task != null && taskDto.getUserId().equals(task.getUserId()), ErrorEnum.TASK_NOT_EXIST);
         try {
-            int row = taskMapper.updateById(BeanUtil.copy(taskDto, Task::new));
+            Task updateTask = BeanUtil.copy(taskDto, Task::new);
+            if (taskDto.getScheduleTime() != null && !taskDto.getScheduleTime().equals(task.getScheduleTime())) {
+                updateTask.setReminded(0);
+            }
+            int row = taskMapper.updateById(updateTask);
             BizAssert.satisfy(row == 1, ErrorEnum.TASK_UPDATE_FAILED);
         } catch (DuplicateKeyException e) {
             throw ErrorEnum.TASK_TITLE_EXIST.bizException();
