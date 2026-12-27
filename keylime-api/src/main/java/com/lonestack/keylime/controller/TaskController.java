@@ -4,6 +4,7 @@ import com.lonestack.keylime.auth.AuthenticationService;
 import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.common.groups.Schedule;
 import com.lonestack.keylime.dto.TaskDto;
+import com.lonestack.keylime.dto.TaskTransferRequest;
 import com.lonestack.keylime.enums.TaskEnum;
 import com.lonestack.keylime.model.User;
 import com.lonestack.keylime.service.TaskService;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -81,6 +83,12 @@ public class TaskController {
         User user = authenticationService.getAuthedUserInfo();
         taskDto.setUserId(user.getId());
         return taskService.deleteTask(taskDto);
+    }
+
+    @PostMapping("/transfer")
+    public Result<Void> transfer(@RequestBody TaskTransferRequest request) {
+        User user = authenticationService.getAuthedUserInfo();
+        return taskService.transferTask(user.getId(), request);
     }
 
 }

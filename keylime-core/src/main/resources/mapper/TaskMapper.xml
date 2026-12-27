@@ -112,4 +112,13 @@
           AND is_deleted = 0
     </update>
 
+    <update id="updatePlanId">
+        UPDATE task
+        SET plan_id = #{planId},
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+    </update>
+
 </mapper>

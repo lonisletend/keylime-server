@@ -4,6 +4,7 @@ import com.lonestack.keylime.builder.TaskBuilder;
 import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.common.groups.*;
 import com.lonestack.keylime.dto.TaskDto;
+import com.lonestack.keylime.dto.TaskTransferRequest;
 import com.lonestack.keylime.enums.ErrorEnum;
 import com.lonestack.keylime.enums.TaskEnum;
 import com.lonestack.keylime.mapper.CategoryMapper;
@@ -152,5 +153,50 @@ public class TaskServiceImpl implements TaskService {
         Task task = taskMapper.getById(taskDto.getId());
         BizAssert.satisfy(task != null && taskDto.getUserId().equals(task.getUserId()), ErrorEnum.TASK_NOT_EXIST);
         return new Result<>(BeanUtil.copy(task, TaskDto::new));
+    }
+
+    @Override
+    @Transactional
+    public Result<Void> transferTask(Long userId, TaskTransferRequest request) {
+        BizAssert.satisfy(
+                userId != null && request != null && request.getId() != null && request.getTargetPlanId() != null,
+                ErrorEnum.ILLEGAL_ARGUMENT
+        );
+
+        Task task = taskMapper.getById(request.getId());
+        BizAssert.satisfy(
+                task != null && !Integer.valueOf(1).equals(task.getIsDeleted()) && userId.equals(task.getUserId()),
+                ErrorEnum.TASK_NOT_EXIST
+        );
+
+        Plan targetPlan = planMapper.getById(request.getTargetPlanId());
+        BizAssert.satisfy(
+                targetPlan != null && !Integer.valueOf(1).equals(targetPlan.getIsDeleted()) && userId.equals(targetPlan.getUserId()),
+                ErrorEnum.TASK_PLAN_NOT_EXIST
+        );
+
+        if (targetPlan.getId().equals(task.getPlanId())) {
+            return Result.voidTrue();
+        }
+
+        try {
+            int row = taskMapper.updatePlanId(task.getId(), userId, targetPlan.getId());
+            BizAssert.satisfy(row == 1, ErrorEnum.TASK_UPDATE_FAILED);
+        } catch (DuplicateKeyException e) {
+            throw ErrorEnum.TASK_TRANSFER_TITLE_EXIST.bizException();
+        }
+
+        if (TaskEnum.Status.FINISHED.getKey().equals(task.getStatus())) {
+            Plan sourcePlan = task.getPlanId() != null ? planMapper.getById(task.getPlanId()) : null;
+            if (sourcePlan != null && sourcePlan.getComplNum() != null && sourcePlan.getComplNum() > 0) {
+                int decRow = planMapper.completeDecrease(sourcePlan.getId(), sourcePlan.getComplNum());
+                BizAssert.satisfy(decRow == 1, ErrorEnum.PLAN_UPDATE_FAILED);
+            }
+            int targetComplNum = targetPlan.getComplNum() != null ? targetPlan.getComplNum() : 0;
+            int incRow = planMapper.completeIncrease(targetPlan.getId(), targetComplNum);
+            BizAssert.satisfy(incRow == 1, ErrorEnum.PLAN_UPDATE_FAILED);
+        }
+
+        return Result.voidTrue();
     }
 }

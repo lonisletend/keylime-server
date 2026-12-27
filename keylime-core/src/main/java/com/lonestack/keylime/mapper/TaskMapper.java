@@ -22,4 +22,6 @@ public interface TaskMapper {
                                     @Param("limit") int limit);
 
     int markReminded(@Param("id") Long id);
+
+    int updatePlanId(@Param("id") Long id, @Param("userId") Long userId, @Param("planId") Long planId);
 }

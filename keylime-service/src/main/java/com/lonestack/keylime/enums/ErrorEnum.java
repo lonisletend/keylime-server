@@ -37,6 +37,7 @@ public enum ErrorEnum {
     TASK_TITLE_EXIST(5003, "当前任务名称已存在!"),
     TASK_UPDATE_FAILED(5004, "任务不存在, 更新失败!"),
     TASK_DELETE_FAILED(5005, "任务不存在, 删除失败!"),
+    TASK_TRANSFER_TITLE_EXIST(5006, "目标计划中已存在同名任务!"),
 
     // Push 6---
     PUSH_NOT_ENABLED(6001, "服务端未配置 Web Push 推送密钥!"),
