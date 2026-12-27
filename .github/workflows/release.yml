@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force rebuild and overwrite existing release assets for current version'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Read version and check existing release
+        id: meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORCE_RELEASE: ${{ inputs.force || 'false' }}
+        run: |
+          RAW_VERSION=$(mvn -N -q -DforceStdout help:evaluate -Dexpression=project.version | tr -d '\r\n ')
+          VERSION="${RAW_VERSION%-SNAPSHOT}"
+          TAG="v${VERSION}"
+          ASSET="keylime-v${VERSION}.jar"
+          {
+            echo "raw_version=${RAW_VERSION}"
+            echo "version=${VERSION}"
+            echo "tag=${TAG}"
+            echo "asset=${ASSET}"
+          } >> "$GITHUB_OUTPUT"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            if [ "$FORCE_RELEASE" = "true" ]; then
+              echo "should_release=true" >> "$GITHUB_OUTPUT"
+              echo "Release ${TAG} exists; force enabled, will rebuild and overwrite assets."
+            else
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              echo "Release ${TAG} already exists; skipping."
+            fi
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${TAG} not found; will build and publish."
+          fi
+
+      - name: Build and test with Maven
+        if: steps.meta.outputs.should_release == 'true'
+        run: mvn -B clean package
+
+      - name: Verify jar and generate latest.json
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          RAW_VERSION: ${{ steps.meta.outputs.raw_version }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ASSET: ${{ steps.meta.outputs.asset }}
+        run: |
+          JAR_PATH="keylime-api/target/keylime-api-${RAW_VERSION}.jar"
+          test -f "$JAR_PATH"
+          jar tf "$JAR_PATH" | grep -q "BOOT-INF/classes/application-prod.yml"
+          cp "$JAR_PATH" "$ASSET"
+          SHA256=$(sha256sum "$ASSET" | awk '{print $1}')
+          export SHA256
+          python3 -c '
+          import json, os
+          with open("latest.json", "w", encoding="utf-8") as f:
+              json.dump({
+                  "version": os.environ["VERSION"],
+                  "tag": os.environ["TAG"],
+                  "asset": os.environ["ASSET"],
+                  "sha256": os.environ["SHA256"],
+              }, f, indent=2)
+              f.write("\n")
+          '
+          cat latest.json
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ASSET: ${{ steps.meta.outputs.asset }}
+          EXISTS: ${{ steps.meta.outputs.exists }}
+        run: |
+          if [ "$EXISTS" = "true" ]; then
+            gh release upload "$TAG" "$ASSET" latest.json --clobber
+          else
+            gh release create "$TAG" "$ASSET" latest.json \
+              --title "Keylime Server ${TAG}" \
+              --generate-notes
+          fi
