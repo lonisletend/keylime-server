@@ -95,12 +95,12 @@ class RecurringTaskServiceImplTest {
         verify(taskMapper, times(2)).insertRecurringInstance(captor.capture());
 
         List<Task> inserted = captor.getAllValues();
-        assertEquals("上班打卡 (12-31)", inserted.get(0).getTitle());
+        assertEquals("上班打卡 (2026-12-31)", inserted.get(0).getTitle());
         assertEquals(20261231, inserted.get(0).getOccurrenceDate());
         assertEquals(TaskEnum.Status.SCHEDULING.getKey(), inserted.get(0).getStatus());
         assertEquals(0, inserted.get(0).getReminded());
 
-        assertEquals("上班打卡 (01-01)", inserted.get(1).getTitle());
+        assertEquals("上班打卡 (2027-01-01)", inserted.get(1).getTitle());
         assertEquals(20270101, inserted.get(1).getOccurrenceDate());
         assertEquals(
                 (int) ZonedDateTime.of(2027, 1, 1, 8, 55, 0, 0, SHANGHAI).toEpochSecond(),
@@ -140,7 +140,7 @@ class RecurringTaskServiceImplTest {
     }
 
     @Test
-    void generateForRule_retriesWithYearSuffixOnTitleCollision() {
+    void generateForRule_retriesWithRuleIdSuffixOnTitleCollision() {
         Plan plan = Plan.builder().id(1L).userId(100L).status(PlanEnum.Status.IN_PROGRESS.getKey()).isDeleted(0).build();
         RecurringTask rule = RecurringTask.builder()
                 .id(52L)
@@ -159,18 +159,22 @@ class RecurringTaskServiceImplTest {
                 .lastGeneratedDate(0)
                 .build();
 
+        java.util.List<String> attemptedTitles = new java.util.ArrayList<>();
         when(planMapper.getById(1L)).thenReturn(plan);
         when(taskMapper.countByRecurringAndDate(52L, 20261230)).thenReturn(0, 0);
-        when(taskMapper.insertRecurringInstance(any(Task.class)))
-                .thenThrow(new DuplicateKeyException("title dup"))
-                .thenReturn(1);
+        when(taskMapper.insertRecurringInstance(any(Task.class))).thenAnswer(inv -> {
+            Task t = inv.getArgument(0);
+            attemptedTitles.add(t.getTitle());
+            if (attemptedTitles.size() == 1) {
+                throw new DuplicateKeyException("title dup");
+            }
+            return 1;
+        });
 
         int count = recurringTaskService.generateForRule(rule, false, false);
 
         assertEquals(1, count);
-        ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
-        verify(taskMapper, times(2)).insertRecurringInstance(captor.capture());
-        assertEquals("复盘 (2026-12-30)", captor.getAllValues().get(1).getTitle());
+        assertEquals(List.of("复盘 (2026-12-30)", "复盘 (2026-12-30) #52"), attemptedTitles);
     }
 
     @Test

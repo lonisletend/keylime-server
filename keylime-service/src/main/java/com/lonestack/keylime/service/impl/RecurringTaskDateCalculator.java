@@ -22,7 +22,6 @@ public final class RecurringTaskDateCalculator {
 
     public static final String DEFAULT_TIMEZONE = "Asia/Shanghai";
     private static final Pattern TIME_OF_DAY_PATTERN = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
-    private static final DateTimeFormatter SHORT_DATE_FMT = DateTimeFormatter.ofPattern("MM-dd");
     private static final DateTimeFormatter FULL_DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private RecurringTaskDateCalculator() {
@@ -287,9 +286,12 @@ public final class RecurringTaskDateCalculator {
         return set;
     }
 
-    public static String buildInstanceTitle(String baseTitle, LocalDate date, boolean includeYear) {
+    public static String buildInstanceTitle(String baseTitle, LocalDate date) {
         String safeTitle = baseTitle == null ? "" : baseTitle.trim();
-        String suffix = includeYear ? FULL_DATE_FMT.format(date) : SHORT_DATE_FMT.format(date);
-        return safeTitle + " (" + suffix + ")";
+        return safeTitle + " (" + FULL_DATE_FMT.format(date) + ")";
+    }
+
+    public static String buildInstanceTitle(String baseTitle, LocalDate date, Long ruleId) {
+        return buildInstanceTitle(baseTitle, date) + " #" + ruleId;
     }
 }

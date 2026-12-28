@@ -245,7 +245,7 @@ public class RecurringTaskServiceImpl implements RecurringTaskService {
                 .planId(rule.getPlanId())
                 .recurringId(rule.getId())
                 .occurrenceDate(occDateInt)
-                .title(RecurringTaskDateCalculator.buildInstanceTitle(rule.getTitle(), occDate, false))
+                .title(RecurringTaskDateCalculator.buildInstanceTitle(rule.getTitle(), occDate))
                 .content(rule.getContent() != null ? rule.getContent() : "")
                 .userId(rule.getUserId())
                 .status(status)
@@ -259,7 +259,7 @@ public class RecurringTaskServiceImpl implements RecurringTaskService {
             if (taskMapper.countByRecurringAndDate(rule.getId(), occDateInt) > 0) {
                 return false;
             }
-            instance.setTitle(RecurringTaskDateCalculator.buildInstanceTitle(rule.getTitle(), occDate, true));
+            instance.setTitle(RecurringTaskDateCalculator.buildInstanceTitle(rule.getTitle(), occDate, rule.getId()));
             try {
                 return taskMapper.insertRecurringInstance(instance) == 1;
             } catch (DuplicateKeyException secondDup) {
