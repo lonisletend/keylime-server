@@ -1,0 +1,129 @@
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lonestack.keylime.mapper.RecurringTaskMapper">
+
+    <resultMap id="BaseResultMap" type="com.lonestack.keylime.model.RecurringTask">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="plan_id" property="planId" />
+        <result column="title" property="title" />
+        <result column="content" property="content" />
+        <result column="repeat_type" property="repeatType" />
+        <result column="repeat_interval" property="repeatInterval" />
+        <result column="repeat_days" property="repeatDays" />
+        <result column="schedule_time_of_day" property="scheduleTimeOfDay" />
+        <result column="remind_enabled" property="remindEnabled" />
+        <result column="generate_cycle" property="generateCycle" />
+        <result column="timezone" property="timezone" />
+        <result column="start_date" property="startDate" />
+        <result column="end_date" property="endDate" />
+        <result column="status" property="status" />
+        <result column="last_generated_date" property="lastGeneratedDate" />
+        <result column="c_t" property="ct" />
+        <result column="u_t" property="ut" />
+        <result column="d_t" property="dt" />
+        <result column="is_deleted" property="isDeleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, user_id, plan_id, title, content, repeat_type, repeat_interval, repeat_days,
+        schedule_time_of_day, remind_enabled, generate_cycle, timezone, start_date, end_date,
+        status, last_generated_date, c_t, u_t, d_t, is_deleted
+    </sql>
+
+    <insert id="insert" parameterType="com.lonestack.keylime.model.RecurringTask" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO recurring_task (
+            user_id, plan_id, title, content, repeat_type, repeat_interval, repeat_days,
+            schedule_time_of_day, remind_enabled, generate_cycle, timezone, start_date, end_date,
+            status, last_generated_date, c_t, u_t, d_t, is_deleted
+        ) VALUES (
+            #{userId}, #{planId}, #{title}, #{content}, #{repeatType}, #{repeatInterval}, #{repeatDays},
+            #{scheduleTimeOfDay}, #{remindEnabled}, #{generateCycle}, #{timezone}, #{startDate}, #{endDate},
+            #{status}, 0,
+            UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0, 0
+        )
+    </insert>
+
+    <select id="getById" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM recurring_task
+        WHERE id = #{id}
+    </select>
+
+    <select id="listByUserAndPlan" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM recurring_task
+        WHERE is_deleted = 0
+          AND user_id = #{userId}
+        <if test="planId != null">
+            AND plan_id = #{planId}
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY status DESC, id DESC
+    </select>
+
+    <select id="listActiveRules" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM recurring_task
+        WHERE status = 1
+          AND is_deleted = 0
+        ORDER BY last_generated_date ASC, id ASC
+        LIMIT #{limit}
+    </select>
+
+    <update id="updateById" parameterType="com.lonestack.keylime.model.RecurringTask">
+        UPDATE recurring_task
+        SET title = #{title},
+            content = #{content},
+            repeat_type = #{repeatType},
+            repeat_interval = #{repeatInterval},
+            repeat_days = #{repeatDays},
+            schedule_time_of_day = #{scheduleTimeOfDay},
+            remind_enabled = #{remindEnabled},
+            generate_cycle = #{generateCycle},
+            timezone = #{timezone},
+            start_date = #{startDate},
+            end_date = #{endDate},
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateStatus">
+        UPDATE recurring_task
+        SET status = #{status},
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateLastGeneratedDate">
+        UPDATE recurring_task
+        SET last_generated_date = #{lastGeneratedDate},
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE id = #{id}
+          AND last_generated_date &lt; #{lastGeneratedDate}
+    </update>
+
+    <update id="resetLastGeneratedDate">
+        UPDATE recurring_task
+        SET last_generated_date = 0,
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+    </update>
+
+    <update id="deleteById">
+        UPDATE recurring_task
+        SET d_t = UNIX_TIMESTAMP(NOW(3)) * 1000,
+            is_deleted = 1
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+    </update>
+
+</mapper>

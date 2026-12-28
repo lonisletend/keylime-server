@@ -4,6 +4,8 @@
     <resultMap id="BaseResultMap" type="com.lonestack.keylime.model.Task">
         <id column="id" property="id" />
         <result column="plan_id" property="planId" />
+        <result column="recurring_id" property="recurringId" />
+        <result column="occurrence_date" property="occurrenceDate" />
         <result column="title" property="title" />
         <result column="content" property="content" />
         <result column="user_id" property="userId" />
@@ -18,13 +20,24 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, plan_id, title, content, user_id, status, schedule_time, reminded, compl_time, c_t, u_t, d_t, is_deleted
+        id, plan_id, recurring_id, occurrence_date, title, content, user_id, status, schedule_time, reminded, compl_time, c_t, u_t, d_t, is_deleted
     </sql>
 
     <insert id="insert" parameterType="com.lonestack.keylime.model.Task" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO task (<include refid="Base_Column_List" />)
-        VALUES (#{id}, #{planId}, #{title}, #{content}, #{userId}, #{status}, 0, 0, #{complTime},
+        VALUES (#{id}, #{planId}, NULL, NULL, #{title}, #{content}, #{userId}, #{status}, 0, 0, #{complTime},
         UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0, 0)
+    </insert>
+
+    <insert id="insertRecurringInstance" parameterType="com.lonestack.keylime.model.Task" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO task (
+            plan_id, recurring_id, occurrence_date, title, content, user_id,
+            status, schedule_time, reminded, compl_time, c_t, u_t, d_t, is_deleted
+        ) VALUES (
+            #{planId}, #{recurringId}, #{occurrenceDate}, #{title}, #{content}, #{userId},
+            #{status}, #{scheduleTime}, #{reminded}, 0,
+            UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0, 0
+        )
     </insert>
 
     <select id="getById" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -87,7 +100,7 @@
     </delete>
 
     <select id="listPendingReminders" resultMap="BaseResultMap">
-        SELECT t.id, t.plan_id, t.title, t.content, t.user_id, t.status, t.schedule_time, t.reminded,
+        SELECT t.id, t.plan_id, t.recurring_id, t.occurrence_date, t.title, t.content, t.user_id, t.status, t.schedule_time, t.reminded,
                t.compl_time, t.c_t, t.u_t, t.d_t, t.is_deleted
         FROM task t
         WHERE t.status = 2
@@ -119,6 +132,27 @@
         WHERE id = #{id}
           AND user_id = #{userId}
           AND is_deleted = 0
+    </update>
+
+    <select id="countByRecurringAndDate" resultType="int">
+        SELECT COUNT(1)
+        FROM task
+        WHERE recurring_id = #{recurringId}
+          AND occurrence_date = #{occurrenceDate}
+    </select>
+
+    <update id="deleteFutureUnfinishedByRecurringId">
+        UPDATE task
+        SET d_t = UNIX_TIMESTAMP(NOW(3)) * 1000,
+            is_deleted = 1
+        WHERE recurring_id = #{recurringId}
+          AND user_id = #{userId}
+          AND is_deleted = 0
+          AND status IN (0, 2)
+          AND (
+              occurrence_date &gt; #{fromOccurrenceDate}
+              OR (occurrence_date = #{fromOccurrenceDate} AND (schedule_time = 0 OR schedule_time &gt; #{nowEpochSec}))
+          )
     </update>
 
 </mapper>

@@ -72,9 +72,11 @@ public class PlanServiceImpl implements PlanService {
         Category category = categoryMapper.getByIdAndUserId(planDto.getCatId(), planDto.getUserId());
         BizAssert.satisfy(category != null, ErrorEnum.PLAN_CATEGORY_NOT_EXIST);
 
-        planDto.setType(PlanEnum.Type.DEFAULT.getKey());
+        int targetType = planDto.getType() != null ? planDto.getType() : PlanEnum.Type.DEFAULT.getKey();
+        BizAssert.satisfy(PlanEnum.Type.isValid(targetType), ErrorEnum.ILLEGAL_ARGUMENT, "计划类型不合法!");
+        planDto.setType(targetType);
         planDto.setComplNum(0);
-        handlePlanDtoInfo(planDto, false);
+        handlePlanDtoInfo(planDto, targetType, false);
         Plan plan = BeanUtil.copy(planDto, Plan::new);
         try {
             planMapper.insert(plan);
@@ -84,9 +86,32 @@ public class PlanServiceImpl implements PlanService {
         return Result.voidTrue();
     }
 
-    private void handlePlanDtoInfo(PlanDto planDto, boolean countFinished) {
-        BizAssert.satisfy(planDto.getEndTime() > planDto.getStartTime(), ErrorEnum.PLAN_START_END_TIME_NOT_VALID);
-        planDto.setExpDay((planDto.getEndTime() - planDto.getStartTime() + 1)/86400);
+    private void validateDefaultPlanFields(PlanDto planDto) {
+        BizAssert.satisfy(
+                planDto.getEndTime() != null && planDto.getStartTime() != null && planDto.getEndTime() > planDto.getStartTime(),
+                ErrorEnum.PLAN_START_END_TIME_NOT_VALID
+        );
+        BizAssert.satisfy(
+                planDto.getExpNum() != null && planDto.getExpNum() >= 1 && planDto.getExpNum() <= 1000,
+                ErrorEnum.ILLEGAL_ARGUMENT,
+                "预期任务数需在1~1000之间!"
+        );
+    }
+
+    private void handlePlanDtoInfo(PlanDto planDto, int targetType, boolean countFinished) {
+        if (PlanEnum.Type.isLongTerm(targetType)) {
+            planDto.setEndTime(0);
+            planDto.setExpDay(0);
+            planDto.setExpNum(0);
+            if (DateUtil.currentSeconds() < planDto.getStartTime()) {
+                planDto.setStatus(PlanEnum.Status.INITIALIZED.getKey());
+            } else {
+                planDto.setStatus(PlanEnum.Status.IN_PROGRESS.getKey());
+            }
+            return;
+        }
+        validateDefaultPlanFields(planDto);
+        planDto.setExpDay((planDto.getEndTime() - planDto.getStartTime() + 1) / 86400);
         if (countFinished) {
             planDto.setStatus(PlanEnum.Status.COMPLETED.getKey());
         } else {
@@ -98,7 +123,6 @@ public class PlanServiceImpl implements PlanService {
                 planDto.setStatus(PlanEnum.Status.IN_PROGRESS.getKey());
             }
         }
-
     }
 
     @Override
@@ -106,13 +130,32 @@ public class PlanServiceImpl implements PlanService {
     public Result<Void> updatePlan(PlanDto planDto) {
         ValidateUtils.validate(planDto, Update.class);
         Plan plan = planMapper.getById(planDto.getId());
-        BizAssert.satisfy(plan != null, ErrorEnum.PLAN_NOT_EXIST);
+        BizAssert.satisfy(plan != null && planDto.getUserId().equals(plan.getUserId()), ErrorEnum.PLAN_NOT_EXIST);
+        int targetType = planDto.getType() != null
+                ? planDto.getType()
+                : (plan.getType() != null ? plan.getType() : PlanEnum.Type.DEFAULT.getKey());
+        BizAssert.satisfy(PlanEnum.Type.isValid(targetType), ErrorEnum.ILLEGAL_ARGUMENT, "计划类型不合法!");
+        planDto.setType(targetType);
+        if (!PlanEnum.Type.isLongTerm(targetType) && planDto.getExpNum() == null && plan.getExpNum() != null && plan.getExpNum() > 0) {
+            planDto.setExpNum(plan.getExpNum());
+        }
         if (Objects.equals(plan.getStatus(), PlanEnum.Status.ARCHIVED.getKey())) {
-            BizAssert.satisfy(planDto.getEndTime() > planDto.getStartTime(), ErrorEnum.PLAN_START_END_TIME_NOT_VALID);
-            planDto.setExpDay((planDto.getEndTime() - planDto.getStartTime() + 1) / 86400);
+            if (PlanEnum.Type.isLongTerm(targetType)) {
+                planDto.setEndTime(0);
+                planDto.setExpDay(0);
+                planDto.setExpNum(0);
+            } else {
+                validateDefaultPlanFields(planDto);
+                planDto.setExpDay((planDto.getEndTime() - planDto.getStartTime() + 1) / 86400);
+            }
             planDto.setStatus(PlanEnum.Status.ARCHIVED.getKey());
         } else {
-            handlePlanDtoInfo(planDto, plan.getComplNum() >= plan.getExpNum());
+            int currentComplNum = plan.getComplNum() != null ? plan.getComplNum() : 0;
+            boolean countFinished = !PlanEnum.Type.isLongTerm(targetType)
+                    && planDto.getExpNum() != null
+                    && planDto.getExpNum() > 0
+                    && currentComplNum >= planDto.getExpNum();
+            handlePlanDtoInfo(planDto, targetType, countFinished);
         }
         Plan updatePlan = BeanUtil.copy(planDto, Plan::new);
         try {
@@ -162,12 +205,12 @@ public class PlanServiceImpl implements PlanService {
             if (Objects.equals(PlanEnum.Status.INITIALIZED.getKey(), plan.getStatus()) && Instant.now().getEpochSecond() > plan.getStartTime()) {
                 updatePlan.setStatus(PlanEnum.Status.IN_PROGRESS.getKey());
                 updatePlanList.add(updatePlan);
-            } else if (Objects.equals(PlanEnum.Status.IN_PROGRESS.getKey(), plan.getStatus())) {
-                if (plan.getComplNum() >= plan.getExpNum()) {
+            } else if (Objects.equals(PlanEnum.Status.IN_PROGRESS.getKey(), plan.getStatus())
+                    && !PlanEnum.Type.isLongTerm(plan.getType())) {
+                if (plan.getExpNum() != null && plan.getExpNum() > 0 && plan.getComplNum() != null && plan.getComplNum() >= plan.getExpNum()) {
                     updatePlan.setStatus(PlanEnum.Status.COMPLETED.getKey());
                     updatePlanList.add(updatePlan);
-                }
-                if (Instant.now().getEpochSecond() > plan.getEndTime()) {
+                } else if (plan.getEndTime() != null && plan.getEndTime() > 0 && Instant.now().getEpochSecond() > plan.getEndTime()) {
                     updatePlan.setStatus(PlanEnum.Status.OVERDUE.getKey());
                     updatePlanList.add(updatePlan);
                 }

@@ -41,6 +41,10 @@ public class TaskDto {
 //    @NotNull(groups = {Insert.class, Query.class}, message = "计划Id不能为空!")
     private Long planId;
 
+    private Long recurringId;
+
+    private Integer occurrenceDate;
+
     private String planTitle;
 
     private Long categoryId;

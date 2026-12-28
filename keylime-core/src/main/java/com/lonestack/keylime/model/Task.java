@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 public class Task {
     private Long id;
     private Long planId;
+    private Long recurringId;
+    private Integer occurrenceDate;
     private String title;
     private String content;
     private Long userId;

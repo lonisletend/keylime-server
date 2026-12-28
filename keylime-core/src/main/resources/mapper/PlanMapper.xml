@@ -77,8 +77,8 @@
         WHERE is_deleted = 0
         AND (
         ( status = 0 AND UNIX_TIMESTAMP() >= start_time ) OR
-        ( status = 5 AND compl_num >= exp_num ) OR
-        ( status = 5 AND UNIX_TIMESTAMP() >= end_time )
+        ( status = 5 AND type = 0 AND exp_num > 0 AND compl_num >= exp_num ) OR
+        ( status = 5 AND type = 0 AND end_time > 0 AND UNIX_TIMESTAMP() >= end_time )
         )
     </select>
 

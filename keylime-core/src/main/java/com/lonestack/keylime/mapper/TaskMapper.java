@@ -24,4 +24,14 @@ public interface TaskMapper {
     int markReminded(@Param("id") Long id);
 
     int updatePlanId(@Param("id") Long id, @Param("userId") Long userId, @Param("planId") Long planId);
+
+    int insertRecurringInstance(Task task);
+
+    int countByRecurringAndDate(@Param("recurringId") Long recurringId,
+                                @Param("occurrenceDate") int occurrenceDate);
+
+    int deleteFutureUnfinishedByRecurringId(@Param("recurringId") Long recurringId,
+                                            @Param("userId") Long userId,
+                                            @Param("fromOccurrenceDate") int fromOccurrenceDate,
+                                            @Param("nowEpochSec") int nowEpochSec);
 }

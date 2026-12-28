@@ -12,10 +12,19 @@ public final class PlanEnum {
     @AllArgsConstructor
     public enum Type {
         DEFAULT(0, "默认"),
+        LONG_TERM(1, "长期"),
         ;
 
         private final int key;
         private final String value;
+
+        public static boolean isLongTerm(Integer type) {
+            return type != null && type == LONG_TERM.getKey();
+        }
+
+        public static boolean isValid(Integer type) {
+            return type != null && (type == DEFAULT.getKey() || type == LONG_TERM.getKey());
+        }
     }
 
     @Getter

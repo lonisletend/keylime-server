@@ -4,8 +4,6 @@ import com.lonestack.keylime.common.groups.Delete;
 import com.lonestack.keylime.common.groups.Insert;
 import com.lonestack.keylime.common.groups.Query;
 import com.lonestack.keylime.common.groups.Update;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -44,7 +42,6 @@ public class PlanDto {
     @NotNull(groups = {Insert.class, Update.class}, message = "开始时间不能为空!")
     private Integer startTime;
 
-    @NotNull(groups = {Insert.class, Update.class}, message = "结束时间不能为空!")
     private Integer endTime;
 
     private Integer currDay;
@@ -56,9 +53,6 @@ public class PlanDto {
     private BigDecimal currDayRatio;
 
     /* 任务数据 */
-    @NotNull(groups = {Insert.class}, message = "预期任务数不能为空!")
-    @Min(value = 1, groups = {Insert.class}, message = "预期任务数至少为1!")
-    @Max(value = 1000, groups = {Insert.class}, message = "预期任务数最多为1000!")
     private Integer expNum;
 
     private Integer complNum;

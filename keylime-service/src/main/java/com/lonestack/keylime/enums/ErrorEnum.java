@@ -44,6 +44,12 @@ public enum ErrorEnum {
     PUSH_SUBSCRIPTION_INVALID(6002, "推送订阅参数不合法!"),
     PUSH_SUBSCRIPTION_NOT_FOUND(6003, "推送订阅不存在!"),
 
+    // Recurring Task 7---
+    RECURRING_TASK_NOT_EXIST(7001, "循环任务规则不存在!"),
+    RECURRING_TASK_UPDATE_FAILED(7002, "循环任务规则更新失败!"),
+    RECURRING_TASK_DELETE_FAILED(7003, "循环任务规则删除失败!"),
+    RECURRING_TASK_RULE_INVALID(7004, "循环任务规则参数不合法!"),
+
 
     ;
     private final int code;
