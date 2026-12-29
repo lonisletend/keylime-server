@@ -125,4 +125,29 @@
         WHERE id = #{id}
           AND compl_num = #{originComplNum}
     </update>
+
+    <select id="countGroupByCatId" resultType="com.lonestack.keylime.model.CategoryPlanCount">
+        SELECT cat_id AS catId, COUNT(1) AS planCount
+        FROM plan
+        WHERE user_id = #{userId}
+          AND is_deleted = 0
+        GROUP BY cat_id
+    </select>
+
+    <select id="countByUserIdAndCatId" resultType="int">
+        SELECT COUNT(1)
+        FROM plan
+        WHERE user_id = #{userId}
+          AND cat_id = #{catId}
+          AND is_deleted = 0
+    </select>
+
+    <update id="updateCatIdByUserIdAndCatId">
+        UPDATE plan
+        SET cat_id = #{targetCatId},
+            u_t = UNIX_TIMESTAMP(NOW(3)) * 1000
+        WHERE user_id = #{userId}
+          AND cat_id = #{sourceCatId}
+          AND is_deleted = 0
+    </update>
 </mapper>

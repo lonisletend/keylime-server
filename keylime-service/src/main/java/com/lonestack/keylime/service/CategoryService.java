@@ -9,7 +9,7 @@ public interface CategoryService {
 
     Result<List<CategoryDto>> getUserCategoryList(Long userId);
 
-    Result<Void> addCategory(CategoryDto categoryDto);
+    Result<CategoryDto> addCategory(CategoryDto categoryDto);
 
     Result<Void> updateCategory(CategoryDto categoryDto);
 

@@ -20,6 +20,8 @@ public enum ErrorEnum {
     CATEGORY_NAME_EXIST(3001, "分类已存在!"),
     CATEGORY_UPDATE_FAILED(3002, "分类不存在, 更新失败!"),
     CATEGORY_DELETE_FAILED(3003, "分类不存在, 删除失败!"),
+    CATEGORY_HAS_PLANS(3004, "该分类下仍有关联计划，请先迁移计划后再删除!"),
+    CATEGORY_TARGET_NOT_EXIST(3005, "目标迁移分类不存在!"),
 
 
     // Plan 4---

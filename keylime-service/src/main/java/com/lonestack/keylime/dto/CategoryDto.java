@@ -31,4 +31,8 @@ public class CategoryDto {
 
     private Integer isDeleted;
 
+    private Integer planCount;
+
+    private Long targetCatId;
+
 }

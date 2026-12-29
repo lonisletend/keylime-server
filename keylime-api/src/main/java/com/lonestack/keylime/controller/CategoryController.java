@@ -28,7 +28,7 @@ public class CategoryController {
     }
 
     @PostMapping("/add")
-    public Result<Void> add(@RequestBody CategoryDto categoryDto) {
+    public Result<CategoryDto> add(@RequestBody CategoryDto categoryDto) {
         User user = authenticationService.getAuthedUserInfo();
         categoryDto.setUserId(user.getId());
         return categoryService.addCategory(categoryDto);

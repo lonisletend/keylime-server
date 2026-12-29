@@ -15,7 +15,7 @@
         id, name, user_id, c_t, u_t, is_deleted
     </sql>
 
-    <insert id="insert" parameterType="com.lonestack.keylime.model.Category">
+    <insert id="insert" parameterType="com.lonestack.keylime.model.Category" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO category
             (name, user_id, c_t, u_t, is_deleted)
         VALUES
@@ -33,6 +33,7 @@
         FROM category
         WHERE id = #{id}
         AND user_id = #{userId}
+        AND is_deleted = 0
     </select>
 
     <select id="getListByUserId" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -53,12 +54,14 @@
         </set>
         WHERE id = #{id}
         AND user_id = #{userId}
+        AND is_deleted = 0
     </update>
 
-    <delete id="deleteByIdAndUserId" parameterType="java.lang.Long">
+    <delete id="deleteByIdAndUserId" parameterType="com.lonestack.keylime.model.Category">
         DELETE FROM category
         WHERE id = #{id}
         AND user_id = #{userId}
+        AND is_deleted = 0
     </delete>
 
 </mapper>
