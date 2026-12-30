@@ -79,6 +79,7 @@ class RecurringTaskServiceImplTest {
                 .planId(1L)
                 .title("上班打卡")
                 .repeatType(RecurringTaskEnum.RepeatType.WORKDAYS.getKey())
+                .workdayMode(RecurringTaskEnum.WorkdayMode.STANDARD.getKey())
                 .repeatInterval(1)
                 .scheduleTimeOfDay("08:55") // already past 10:00 on Wed
                 .remindEnabled(1)
@@ -107,6 +108,81 @@ class RecurringTaskServiceImplTest {
                 inserted.get(1).getScheduleTime()
         );
         verify(recurringTaskMapper).updateLastGeneratedDate(50L, 20270103);
+    }
+
+    @Test
+    void add_cnLegalWorkdaysSkipsNewYearHoliday() {
+        Plan plan = Plan.builder().id(1L).userId(100L).type(PlanEnum.Type.LONG_TERM.getKey())
+                .status(PlanEnum.Status.IN_PROGRESS.getKey()).isDeleted(0).build();
+        when(planMapper.getById(1L)).thenReturn(plan);
+        doAnswer(inv -> {
+            RecurringTask arg = inv.getArgument(0);
+            arg.setId(55L);
+            return 1;
+        }).when(recurringTaskMapper).insert(any(RecurringTask.class));
+        when(taskMapper.countByRecurringAndDate(eq(55L), anyInt())).thenReturn(0);
+        when(taskMapper.insertRecurringInstance(any(Task.class))).thenReturn(1);
+
+        RecurringTaskDto dto = RecurringTaskDto.builder()
+                .planId(1L)
+                .title("上班打卡")
+                .repeatType(RecurringTaskEnum.RepeatType.WORKDAYS.getKey())
+                .workdayMode(RecurringTaskEnum.WorkdayMode.CN_LEGAL.getKey())
+                .repeatInterval(1)
+                .scheduleTimeOfDay("08:55")
+                .remindEnabled(1)
+                .generateCycle(RecurringTaskEnum.GenerateCycle.WEEKLY.getKey())
+                .timezone("Asia/Shanghai")
+                .startDate(20261228)
+                .build();
+
+        Result<RecurringTaskDto> res = recurringTaskService.add(100L, dto);
+
+        // 2027-01-01 为元旦放假，仅生成 2026-12-31 一条
+        assertEquals(1, res.getData().getGeneratedCount());
+        ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
+        verify(taskMapper, times(1)).insertRecurringInstance(captor.capture());
+        assertEquals(20261231, captor.getValue().getOccurrenceDate());
+    }
+
+    @Test
+    void add_yearlyLunarBirthdayGeneratesCorrectSolarDate() {
+        // 固定时间为 2026-01-10，按年生成覆盖至 2026-12-31
+        recurringTaskService.setClock(Clock.fixed(
+                ZonedDateTime.of(2026, 1, 10, 9, 0, 0, 0, SHANGHAI).toInstant(), SHANGHAI));
+        Plan plan = Plan.builder().id(1L).userId(100L).type(PlanEnum.Type.LONG_TERM.getKey())
+                .status(PlanEnum.Status.IN_PROGRESS.getKey()).isDeleted(0).build();
+        when(planMapper.getById(1L)).thenReturn(plan);
+        doAnswer(inv -> {
+            RecurringTask arg = inv.getArgument(0);
+            arg.setId(56L);
+            return 1;
+        }).when(recurringTaskMapper).insert(any(RecurringTask.class));
+        when(taskMapper.countByRecurringAndDate(eq(56L), anyInt())).thenReturn(0);
+        when(taskMapper.insertRecurringInstance(any(Task.class))).thenReturn(1);
+
+        // 农历正月初一在 2026 年对应公历 2026-02-17
+        RecurringTaskDto dto = RecurringTaskDto.builder()
+                .planId(1L)
+                .title("农历生日")
+                .repeatType(RecurringTaskEnum.RepeatType.YEARLY.getKey())
+                .calendarType(RecurringTaskEnum.CalendarType.LUNAR.getKey())
+                .repeatInterval(1)
+                .repeatDays("01-01")
+                .scheduleTimeOfDay("09:00")
+                .remindEnabled(1)
+                .generateCycle(RecurringTaskEnum.GenerateCycle.YEARLY.getKey())
+                .timezone("Asia/Shanghai")
+                .startDate(20260110)
+                .build();
+
+        Result<RecurringTaskDto> res = recurringTaskService.add(100L, dto);
+
+        assertEquals(1, res.getData().getGeneratedCount());
+        ArgumentCaptor<Task> captor = ArgumentCaptor.forClass(Task.class);
+        verify(taskMapper, times(1)).insertRecurringInstance(captor.capture());
+        assertEquals(20260217, captor.getValue().getOccurrenceDate());
+        assertEquals("农历生日 (2026-02-17)", captor.getValue().getTitle());
     }
 
     @Test

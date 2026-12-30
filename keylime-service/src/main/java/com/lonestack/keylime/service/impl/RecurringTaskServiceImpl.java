@@ -13,11 +13,12 @@ import com.lonestack.keylime.mapper.TaskMapper;
 import com.lonestack.keylime.model.Plan;
 import com.lonestack.keylime.model.RecurringTask;
 import com.lonestack.keylime.model.Task;
+import com.lonestack.keylime.service.CnHolidayService;
 import com.lonestack.keylime.service.RecurringTaskService;
 import com.lonestack.keylime.tools.BeanUtil;
 import com.lonestack.keylime.tools.BizAssert;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
@@ -27,10 +28,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.function.Function;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class RecurringTaskServiceImpl implements RecurringTaskService {
 
     private static final int ACTIVE_SCAN_LIMIT = 500;
@@ -39,8 +40,20 @@ public class RecurringTaskServiceImpl implements RecurringTaskService {
     private final RecurringTaskMapper recurringTaskMapper;
     private final TaskMapper taskMapper;
     private final PlanMapper planMapper;
+    private final CnHolidayService cnHolidayService;
 
     private Clock clock = Clock.systemUTC();
+
+    @Autowired
+    public RecurringTaskServiceImpl(RecurringTaskMapper recurringTaskMapper,
+                                    TaskMapper taskMapper,
+                                    PlanMapper planMapper,
+                                    @Autowired(required = false) CnHolidayService cnHolidayService) {
+        this.recurringTaskMapper = recurringTaskMapper;
+        this.taskMapper = taskMapper;
+        this.planMapper = planMapper;
+        this.cnHolidayService = cnHolidayService;
+    }
 
     void setClock(Clock clock) {
         this.clock = clock;
@@ -198,7 +211,10 @@ public class RecurringTaskServiceImpl implements RecurringTaskService {
             return 0;
         }
 
-        List<LocalDate> occurrences = RecurringTaskDateCalculator.expandOccurrences(rule, today, windowEnd);
+        Function<LocalDate, Boolean> holidayLookup = cnHolidayService != null
+                ? cnHolidayService::getOffDayOverride
+                : CnHolidayServiceImpl::lookupBuiltinOffDay;
+        List<LocalDate> occurrences = RecurringTaskDateCalculator.expandOccurrences(rule, today, windowEnd, holidayLookup);
         String timeOfDay = rule.getScheduleTimeOfDay() != null ? rule.getScheduleTimeOfDay().trim() : "";
         boolean hasTime = !timeOfDay.isEmpty();
         LocalTime parsedTime = hasTime ? LocalTime.parse(timeOfDay) : null;
@@ -288,7 +304,30 @@ public class RecurringTaskServiceImpl implements RecurringTaskService {
         int repeatInterval = dto.getRepeatInterval() != null ? dto.getRepeatInterval() : 1;
         BizAssert.satisfy(repeatInterval >= 1 && repeatInterval <= 365, ErrorEnum.RECURRING_TASK_RULE_INVALID, "周期步长范围应为 1~365");
 
-        String repeatDays = RecurringTaskDateCalculator.validateAndNormalizeRepeatDays(repeatType, dto.getRepeatDays());
+        int calendarType = RecurringTaskEnum.CalendarType.SOLAR.getKey();
+        if (repeatType == RecurringTaskEnum.RepeatType.MONTHLY.getKey()
+                || repeatType == RecurringTaskEnum.RepeatType.YEARLY.getKey()) {
+            Integer rawCal = dto.getCalendarType() != null
+                    ? dto.getCalendarType()
+                    : (existing != null && existing.getCalendarType() != null
+                    ? existing.getCalendarType()
+                    : RecurringTaskEnum.CalendarType.SOLAR.getKey());
+            BizAssert.satisfy(RecurringTaskEnum.CalendarType.isValid(rawCal), ErrorEnum.RECURRING_TASK_RULE_INVALID, "历法类型不合法");
+            calendarType = rawCal;
+        }
+
+        int workdayMode = RecurringTaskEnum.WorkdayMode.STANDARD.getKey();
+        if (repeatType == RecurringTaskEnum.RepeatType.WORKDAYS.getKey()) {
+            Integer rawMode = dto.getWorkdayMode() != null
+                    ? dto.getWorkdayMode()
+                    : (existing != null && existing.getWorkdayMode() != null
+                    ? existing.getWorkdayMode()
+                    : RecurringTaskEnum.WorkdayMode.CN_LEGAL.getKey());
+            BizAssert.satisfy(RecurringTaskEnum.WorkdayMode.isValid(rawMode), ErrorEnum.RECURRING_TASK_RULE_INVALID, "工作日模式不合法");
+            workdayMode = rawMode;
+        }
+
+        String repeatDays = RecurringTaskDateCalculator.validateAndNormalizeRepeatDays(repeatType, calendarType, dto.getRepeatDays());
         String timeOfDay = RecurringTaskDateCalculator.validateTimeOfDay(dto.getScheduleTimeOfDay());
 
         int generateCycle = dto.getGenerateCycle() != null
@@ -329,6 +368,8 @@ public class RecurringTaskServiceImpl implements RecurringTaskService {
                 .repeatType(repeatType)
                 .repeatInterval(repeatInterval)
                 .repeatDays(repeatDays)
+                .calendarType(calendarType)
+                .workdayMode(workdayMode)
                 .scheduleTimeOfDay(timeOfDay)
                 .remindEnabled(remindEnabled)
                 .generateCycle(generateCycle)

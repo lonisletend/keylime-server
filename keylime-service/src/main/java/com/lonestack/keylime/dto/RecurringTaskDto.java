@@ -18,6 +18,8 @@ public class RecurringTaskDto {
     private Integer repeatType;
     private Integer repeatInterval;
     private String repeatDays;
+    private Integer calendarType;
+    private Integer workdayMode;
     private String scheduleTimeOfDay;
     private Integer remindEnabled;
     private Integer generateCycle;

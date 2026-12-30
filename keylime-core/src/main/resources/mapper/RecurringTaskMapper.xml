@@ -10,6 +10,8 @@
         <result column="repeat_type" property="repeatType" />
         <result column="repeat_interval" property="repeatInterval" />
         <result column="repeat_days" property="repeatDays" />
+        <result column="calendar_type" property="calendarType" />
+        <result column="workday_mode" property="workdayMode" />
         <result column="schedule_time_of_day" property="scheduleTimeOfDay" />
         <result column="remind_enabled" property="remindEnabled" />
         <result column="generate_cycle" property="generateCycle" />
@@ -26,19 +28,19 @@
 
     <sql id="Base_Column_List">
         id, user_id, plan_id, title, content, repeat_type, repeat_interval, repeat_days,
-        schedule_time_of_day, remind_enabled, generate_cycle, timezone, start_date, end_date,
-        status, last_generated_date, c_t, u_t, d_t, is_deleted
+        calendar_type, workday_mode, schedule_time_of_day, remind_enabled, generate_cycle,
+        timezone, start_date, end_date, status, last_generated_date, c_t, u_t, d_t, is_deleted
     </sql>
 
     <insert id="insert" parameterType="com.lonestack.keylime.model.RecurringTask" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO recurring_task (
             user_id, plan_id, title, content, repeat_type, repeat_interval, repeat_days,
-            schedule_time_of_day, remind_enabled, generate_cycle, timezone, start_date, end_date,
-            status, last_generated_date, c_t, u_t, d_t, is_deleted
+            calendar_type, workday_mode, schedule_time_of_day, remind_enabled, generate_cycle,
+            timezone, start_date, end_date, status, last_generated_date, c_t, u_t, d_t, is_deleted
         ) VALUES (
             #{userId}, #{planId}, #{title}, #{content}, #{repeatType}, #{repeatInterval}, #{repeatDays},
-            #{scheduleTimeOfDay}, #{remindEnabled}, #{generateCycle}, #{timezone}, #{startDate}, #{endDate},
-            #{status}, 0,
+            #{calendarType}, #{workdayMode}, #{scheduleTimeOfDay}, #{remindEnabled}, #{generateCycle},
+            #{timezone}, #{startDate}, #{endDate}, #{status}, 0,
             UNIX_TIMESTAMP(NOW(3)) * 1000, UNIX_TIMESTAMP(NOW(3)) * 1000, 0, 0
         )
     </insert>
@@ -79,6 +81,8 @@
             repeat_type = #{repeatType},
             repeat_interval = #{repeatInterval},
             repeat_days = #{repeatDays},
+            calendar_type = #{calendarType},
+            workday_mode = #{workdayMode},
             schedule_time_of_day = #{scheduleTimeOfDay},
             remind_enabled = #{remindEnabled},
             generate_cycle = #{generateCycle},
