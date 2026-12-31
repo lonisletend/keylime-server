@@ -6,7 +6,7 @@
   <groupId>com.lonestack.keylime</groupId>
   <artifactId>keylime-server</artifactId>
   <packaging>pom</packaging>
-  <version>0.6.0-SNAPSHOT</version>
+  <version>0.6.1-SNAPSHOT</version>
   <name>keylime-server</name>
   <description>keylime-server</description>
 

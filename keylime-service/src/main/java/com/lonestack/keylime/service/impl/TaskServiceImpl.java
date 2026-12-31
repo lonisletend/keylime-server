@@ -10,6 +10,7 @@ import com.lonestack.keylime.enums.TaskEnum;
 import com.lonestack.keylime.mapper.CategoryMapper;
 import com.lonestack.keylime.mapper.PlanMapper;
 import com.lonestack.keylime.mapper.TaskMapper;
+import com.lonestack.keylime.model.Category;
 import com.lonestack.keylime.model.Plan;
 import com.lonestack.keylime.model.Task;
 import com.lonestack.keylime.query.TaskQuery;
@@ -152,7 +153,26 @@ public class TaskServiceImpl implements TaskService {
         ValidateUtils.validate(taskDto, Primary.class);
         Task task = taskMapper.getById(taskDto.getId());
         BizAssert.satisfy(task != null && taskDto.getUserId().equals(task.getUserId()), ErrorEnum.TASK_NOT_EXIST);
-        return new Result<>(BeanUtil.copy(task, TaskDto::new));
+        TaskDto resultDto = BeanUtil.copy(task, TaskDto::new);
+        if (task.getStatus() != null) {
+            resultDto.setStatusName(TaskEnum.Status.getValueByKey(task.getStatus()));
+        }
+        if (task.getPlanId() != null) {
+            Plan plan = planMapper.getById(task.getPlanId());
+            if (plan != null
+                    && !Integer.valueOf(1).equals(plan.getIsDeleted())
+                    && taskDto.getUserId().equals(plan.getUserId())) {
+                resultDto.setPlanTitle(plan.getTitle());
+                resultDto.setCategoryId(plan.getCatId());
+                if (plan.getCatId() != null) {
+                    Category category = categoryMapper.getByIdAndUserId(plan.getCatId(), taskDto.getUserId());
+                    if (category != null) {
+                        resultDto.setCategoryName(category.getName());
+                    }
+                }
+            }
+        }
+        return new Result<>(resultDto);
     }
 
     @Override

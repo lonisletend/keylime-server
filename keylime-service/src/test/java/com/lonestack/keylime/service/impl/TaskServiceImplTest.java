@@ -1,5 +1,6 @@
 package com.lonestack.keylime.service.impl;
 
+import com.lonestack.keylime.common.Result;
 import com.lonestack.keylime.dto.TaskDto;
 import com.lonestack.keylime.dto.TaskTransferRequest;
 import com.lonestack.keylime.enums.ErrorEnum;
@@ -8,6 +9,7 @@ import com.lonestack.keylime.exception.BizException;
 import com.lonestack.keylime.mapper.CategoryMapper;
 import com.lonestack.keylime.mapper.PlanMapper;
 import com.lonestack.keylime.mapper.TaskMapper;
+import com.lonestack.keylime.model.Category;
 import com.lonestack.keylime.model.Plan;
 import com.lonestack.keylime.model.Task;
 import org.junit.jupiter.api.Test;
@@ -379,5 +381,68 @@ class TaskServiceImplTest {
         );
         assertEquals(ErrorEnum.TASK_PLAN_NOT_EXIST.getCode(), exDeleted.getCode());
         verify(taskMapper, never()).updatePlanId(anyLong(), anyLong(), anyLong());
+    }
+
+    @Test
+    void getById_populatesPlanTitleAndCategoryInfo() {
+        Task task = Task.builder()
+                .id(30L)
+                .planId(5L)
+                .userId(100L)
+                .title("Test task")
+                .status(TaskEnum.Status.SCHEDULING.getKey())
+                .build();
+        Plan plan = Plan.builder()
+                .id(5L)
+                .userId(100L)
+                .catId(8L)
+                .title("My Plan")
+                .isDeleted(0)
+                .build();
+        Category category = new Category();
+        category.setId(8L);
+        category.setUserId(100L);
+        category.setName("Work");
+
+        when(taskMapper.getById(30L)).thenReturn(task);
+        when(planMapper.getById(5L)).thenReturn(plan);
+        when(categoryMapper.getByIdAndUserId(8L, 100L)).thenReturn(category);
+
+        Result<TaskDto> result = taskService.getById(TaskDto.builder().id(30L).userId(100L).build());
+
+        assertNotNull(result.getData());
+        assertEquals(TaskEnum.Status.SCHEDULING.getValue(), result.getData().getStatusName());
+        assertEquals("My Plan", result.getData().getPlanTitle());
+        assertEquals(8L, result.getData().getCategoryId());
+        assertEquals("Work", result.getData().getCategoryName());
+    }
+
+    @Test
+    void getById_ignoresDeletedOrMissingPlanGracefully() {
+        Task task = Task.builder()
+                .id(31L)
+                .planId(6L)
+                .userId(100L)
+                .title("Task with deleted plan")
+                .status(TaskEnum.Status.AWAIT.getKey())
+                .build();
+        Plan deletedPlan = Plan.builder()
+                .id(6L)
+                .userId(100L)
+                .catId(9L)
+                .title("Deleted Plan")
+                .isDeleted(1)
+                .build();
+
+        when(taskMapper.getById(31L)).thenReturn(task);
+        when(planMapper.getById(6L)).thenReturn(deletedPlan);
+
+        Result<TaskDto> result = taskService.getById(TaskDto.builder().id(31L).userId(100L).build());
+
+        assertNotNull(result.getData());
+        assertNull(result.getData().getPlanTitle());
+        assertNull(result.getData().getCategoryId());
+        assertNull(result.getData().getCategoryName());
+        verify(categoryMapper, never()).getByIdAndUserId(anyLong(), anyLong());
     }
 }
